@@ -1,0 +1,6 @@
+expression UATServer = "uat-sql-server" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 6b894fd5-b44f-422c-876b-671425049837
+
+expression UATDatabase = "NBA" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: ac77c729-ae68-4df4-878b-945f35c625e4
+

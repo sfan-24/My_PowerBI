@@ -1,0 +1,320 @@
+{
+  "name": "NBAMediaOps",
+  "dataColors": [
+    "#0C0D10",
+    "#4F9DFF",
+    "#34D399",
+    "#FBBF24",
+    "#C084FC",
+    "#38BDF8",
+    "#FB923C",
+    "#60A5FA",
+    "#64748B",
+    "#A3E635",
+    "#E5E7EB",
+    "#EC4899",
+    "#22C55E"
+  ],
+  "foreground": "#E7E9EE",
+  "foregroundNeutralSecondary": "#8B90A0",
+  "foregroundNeutralTertiary": "#5C6070",
+  "background": "#0C0D10",
+  "backgroundLight": "#181A1F",
+  "backgroundNeutral": "#0C0D10",
+  "tableAccent": "#22C55E",
+  "good": "#4ADE80",
+  "neutral": "#9AA0B2",
+  "bad": "#F87171",
+  "maximum": "#22C55E",
+  "center": "#8B90A0",
+  "minimum": "#EF4444",
+  "null": "#5C6070",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI",
+      "fontSize": 24,
+      "color": "#E7E9EE"
+    },
+    "title": {
+      "fontFace": "Segoe UI",
+      "fontSize": 13,
+      "color": "#E7E9EE"
+    },
+    "header": {
+      "fontFace": "Segoe UI",
+      "fontSize": 12,
+      "color": "#B8BCCB"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 11,
+      "color": "#8B90A0"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "visualHeader": [
+          {
+            "show": false
+          }
+        ],
+        "title": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#E7E9EE"
+              }
+            },
+            "fontSize": 13,
+            "fontFamily": "Segoe UI"
+          }
+        ],
+        "labels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#8B90A0"
+              }
+            }
+          }
+        ],
+        "categoryAxis": [
+          {
+            "labelColor": {
+              "solid": {
+                "color": "#8B90A0"
+              }
+            },
+            "gridlineColor": {
+              "solid": {
+                "color": "#262932"
+              }
+            }
+          }
+        ],
+        "valueAxis": [
+          {
+            "labelColor": {
+              "solid": {
+                "color": "#8B90A0"
+              }
+            },
+            "gridlineColor": {
+              "solid": {
+                "color": "#262932"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "card": {
+      "*": {
+        "labels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#E7E9EE"
+              }
+            },
+            "fontSize": 24,
+            "fontFamily": "Segoe UI"
+          }
+        ],
+        "categoryLabels": [
+          {
+            "color": {
+              "solid": {
+                "color": "#8B90A0"
+              }
+            },
+            "fontSize": 12,
+            "fontFamily": "Segoe UI"
+          }
+        ]
+      }
+    },
+    "slicer": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#0C0D10"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "items": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#E7E9EE"
+              }
+            },
+            "background": {
+              "solid": {
+                "color": "#181A1F"
+              }
+            },
+            "outline": "Frame",
+            "outlineColor": {
+              "solid": {
+                "color": "#2A2D35"
+              }
+            },
+            "outlineWeight": 1
+          }
+        ],
+        "border": [
+          {
+            "show": false,
+            "color": {
+              "solid": {
+                "color": "#0C0D10"
+              }
+            },
+            "radius": 0,
+            "width": 0
+          }
+        ]
+      }
+    },
+    "tableEx": {
+      "*": {
+        "total": [
+          {
+            "totals": false,
+            "fontColor": { "solid": { "color": "#E7E9EE" } },
+            "backColor": { "solid": { "color": "#14161C" } }
+          }
+        ],
+        "grid": [
+          {
+            "gridVertical": false,
+            "gridHorizontal": true,
+            "gridHorizontalColor": {
+              "solid": {
+                "color": "#23262D"
+              }
+            },
+            "outlineColor": {
+              "solid": {
+                "color": "#2A2D35"
+              }
+            }
+          }
+        ],
+        "columnHeaders": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#8B90A0"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#1A1C22"
+              }
+            },
+            "fontFamily": "Segoe UI",
+            "fontSize": 12
+          }
+        ],
+        "values": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#E7E9EE"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#0E1014"
+              }
+            },
+            "fontColorPrimary": {
+              "solid": {
+                "color": "#E7E9EE"
+              }
+            },
+            "backColorPrimary": {
+              "solid": {
+                "color": "#0E1014"
+              }
+            },
+            "fontColorSecondary": {
+              "solid": {
+                "color": "#E7E9EE"
+              }
+            },
+            "backColorSecondary": {
+              "solid": {
+                "color": "#0E1014"
+              }
+            },
+            "fontFamily": "Segoe UI",
+            "fontSize": 13
+          }
+        ]
+      }
+    },
+    "pageNavigator": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#101114"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "item": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#8B90A0"
+              }
+            },
+            "selectedFontColor": {
+              "solid": {
+                "color": "#E7E9EE"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "shape": {
+      "*": {
+        "fill": [
+          {
+            "fillColor": {
+              "solid": {
+                "color": "#131418"
+              }
+            },
+            "transparency": 0,
+            "show": false
+          }
+        ],
+        "outline": [
+          {
+            "show": false,
+            "lineColor": {
+              "solid": {
+                "color": "#131418"
+              }
+            },
+            "weight": 0
+          }
+        ]
+      }
+    }
+  }
+}

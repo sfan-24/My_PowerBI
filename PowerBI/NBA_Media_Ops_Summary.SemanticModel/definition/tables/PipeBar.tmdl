@@ -1,0 +1,17 @@
+table PipeBar
+	lineageTag: e5c13a42-6d39-4f77-9022-33cc44dd5501
+
+	column Slot
+		dataType: string
+		lineageTag: e5c13a42-6d39-4f77-9022-33cc44dd5502
+		summarizeBy: none
+		sourceColumn: Slot
+
+	partition PipeBar = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows({{"1"}}, {"Slot"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"Slot", type text}})
+				in
+				    Typed

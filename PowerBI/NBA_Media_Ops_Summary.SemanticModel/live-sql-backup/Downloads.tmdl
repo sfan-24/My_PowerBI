@@ -1,0 +1,84 @@
+table Downloads
+
+	measure 'Download files' = SUM ( Downloads[FileCount] )
+		formatString: #,0
+
+	measure 'Download GB' = DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 )
+		formatString: #,0.00
+
+	measure 'Download TB' = DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 * 1024 )
+		formatString: "0.00\\ \\T\\B"
+
+	measure 'Download files subtitle' =
+			"over " & FORMAT ( DISTINCTCOUNT ( Downloads[DownloadDate] ), "#,0" ) & " days with downloads"
+
+	measure 'Download size subtitle' =
+			"avg " & FORMAT ( DIVIDE ( [Download GB], [Download files] ), "0.0" ) & " GB / file"
+
+	measure 'Downloaders subtitle' = "users with ≥1 download"
+
+	measure 'Daily volume subtitle' =
+			"over " & FORMAT ( DISTINCTCOUNT ( Downloads[DownloadDate] ), "#,0" ) & " days with downloads"
+
+	measure 'Peak day label' = ```
+			VAR TopD =
+				TOPN ( 1, VALUES ( Downloads[DownloadDate] ), [Download GB], DESC )
+			RETURN
+				FORMAT ( MAXX ( TopD, Downloads[DownloadDate] ), "dd mmm yyyy" )
+		```
+
+	measure 'Each subtitle' =
+			FORMAT ( DIVIDE ( [Download files], [Unique downloaders] ), "#,0" ) & " files / user"
+
+	measure 'Unique downloaders' = DISTINCTCOUNT ( Downloads[UserName] )
+		formatString: #,0
+
+	measure 'Avg daily volume' = DIVIDE ( [Download GB], DISTINCTCOUNT ( Downloads[DownloadDate] ) )
+		formatString: #,0.00
+
+	measure 'Peak day' = MAXX ( VALUES ( Downloads[DownloadDate] ), [Download GB] )
+		formatString: #,0.00
+
+	measure 'Avg per downloader' = DIVIDE ( [Download GB], [Unique downloaders] )
+		formatString: #,0.00
+
+	measure 'Download over ingest' = DIVIDE ( [Download files], [Files] )
+		formatString: 0.0%
+
+	column DownloadDate
+		dataType: dateTime
+		formatString: m/d/yyyy
+		summarizeBy: none
+		sourceColumn: DownloadDate
+
+	column UserName
+		dataType: string
+		summarizeBy: none
+		sourceColumn: UserName
+
+	column GameType
+		dataType: string
+		summarizeBy: none
+		sourceColumn: GameType
+
+	column FileCount
+		dataType: int64
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: FileCount
+		isHidden
+
+	column Bytes
+		dataType: int64
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: Bytes
+		isHidden
+
+	partition Downloads = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(UATServer, UATDatabase, [Query="SELECT CAST(D.RequestedOn AS date) AS DownloadDate, ISNULL(D.RequestedBy, 'Unknown') AS UserName, CASE WHEN V.PFT_Asset_Type IS NULL OR LTRIM(RTRIM(V.PFT_Asset_Type)) = '' THEN 'Unknown' WHEN V.PFT_Asset_Type IN ('National', 'National Melts') THEN 'National Melts' WHEN V.PFT_Asset_Type IN ('Local Melts', 'Local') THEN 'Local Melts' WHEN V.PFT_Asset_Type IN ('Highlights', 'Highlight') THEN 'Highlights' WHEN V.PFT_Asset_Type IN ('Slo Mo', 'Slo-Mo', 'Slomo Footage', 'Slomo') THEN 'Slo-Mo' WHEN V.PFT_Asset_Type IN ('Classic Game', 'Classic') THEN 'Classic Game' ELSE V.PFT_Asset_Type END AS GameType, COUNT(*) AS FileCount, SUM(TRY_CAST(D.FileSize AS bigint)) AS Bytes FROM clear.DownloadHistory AS D LEFT JOIN mediaarchive.Dam_AssetBases AS A ON A.ObjId = D.AssetId LEFT JOIN mediaarchive.Dam_NBAVideosExtn AS V ON V.Id = A.Id WHERE ISNULL(D.IsDeleted, 0) = 0 GROUP BY CAST(D.RequestedOn AS date), D.RequestedBy, V.PFT_Asset_Type"])
+				in
+					Source

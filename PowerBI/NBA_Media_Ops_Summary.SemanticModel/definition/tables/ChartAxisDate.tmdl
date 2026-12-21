@@ -1,0 +1,41 @@
+table ChartAxisDate
+	lineageTag: c1a2b3d4-5e6f-4789-a012-b3c4d5e6f708
+
+	column Sort
+		isHidden
+		dataType: int64
+		formatString: 0
+		lineageTag: d2b3c4e5-6f70-4890-b123-c4d5e6f70819
+		summarizeBy: none
+		sourceColumn: Sort
+
+	column BridgeDate
+		isHidden
+		dataType: dateTime
+		formatString: m/d/yyyy
+		lineageTag: e3c4d5f6-7081-4901-c234-d5e6f708192a
+		summarizeBy: none
+		sourceColumn: BridgeDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition ChartAxisDate = m
+		mode: import
+		source =
+				let
+				    MonthStarts = {
+				        #date(2025, 10, 1), #date(2025, 11, 1), #date(2025, 12, 1),
+				        #date(2026, 1, 1), #date(2026, 2, 1), #date(2026, 3, 1), #date(2026, 4, 1),
+				        #date(2026, 10, 1), #date(2026, 11, 1), #date(2026, 12, 1)
+				    },
+				    Days = List.Combine(List.Transform(MonthStarts, (m) => List.Dates(m, Date.DaysInMonth(m), #duration(1, 0, 0, 0)))),
+				    DayLinks = List.Transform(Days, (d) => { Int64.From(Date.Year(d) * 10000 + Date.Month(d) * 100 + Date.Day(d)), d }),
+				    MonthLinks = List.Combine(List.Transform(MonthStarts, (m) =>
+				        List.Transform(
+				            List.Dates(m, Date.DaysInMonth(m), #duration(1, 0, 0, 0)),
+				            (d) => { Int64.From(Date.Year(m) * 100 + Date.Month(m)), d }
+				        )
+				    )),
+				    Source = #table(type table [Sort = Int64.Type, BridgeDate = date], List.Combine({DayLinks, MonthLinks}))
+				in
+				    Source

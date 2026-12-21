@@ -1,0 +1,27 @@
+table Period
+	lineageTag: 4ae7f6f3-b045-4a83-b757-7bc6d0737da4
+
+	column Period
+		dataType: string
+		lineageTag: 909fa31e-180f-405c-8589-8ebd4963401c
+		summarizeBy: none
+		sourceColumn: Period
+		sortByColumn: Sort
+
+	column Sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 48d63772-77cc-421a-aa34-5c41fd6556ab
+		summarizeBy: none
+		sourceColumn: Sort
+
+	partition Period = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows({{"Last Night", 1}, {"This Week", 2}, {"This Month", 3}, {"Everything", 4}, {"Custom", 5}}, {"Period", "Sort"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"Period", type text}, {"Sort", Int64.Type}})
+				in
+				    Typed
+

@@ -1,0 +1,86 @@
+table Dates
+	lineageTag: 79d43aea-993d-40ea-ad78-5384237aab3e
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: m/d/yyyy
+		lineageTag: cdb09d61-33ce-4432-9156-aef325f3ce19
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: 25401bb1-631f-4be8-a4fc-5c3cb0d4bdda
+			defaultHierarchy: LocalDateTable_9308c308-d1fb-4e0d-9c22-919659ce1258.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MonthSort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 30800af4-a978-4c63-9637-b8bed8fa8f35
+		summarizeBy: sum
+		sourceColumn: MonthSort
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: d5b652b5-1e65-4f20-9d4d-f67b040ad643
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: MonthSort
+
+	column SeasonSort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 673c8fce-88bc-4929-94a2-8c5e0ec89e00
+		summarizeBy: sum
+		sourceColumn: SeasonSort
+
+		annotation SummarizationSetBy = Automatic
+
+	column Season
+		dataType: string
+		lineageTag: befe1650-09c6-480c-9b8a-ca419b85412e
+		summarizeBy: none
+		sourceColumn: Season
+		sortByColumn: SeasonSort
+
+	column MonthName
+		dataType: string
+		lineageTag: a1c4e8b2-6d3f-4a91-9c27-5e8b1f0a4d66
+		summarizeBy: none
+		sourceColumn: MonthName
+		sortByColumn: MonthNameSort
+
+	column MonthNameSort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b7e2c1d4-8a50-4f3b-b6e1-2c9d7a5f0183
+		summarizeBy: none
+		sourceColumn: MonthNameSort
+
+	partition Dates = m
+		mode: import
+		source =
+				let
+				    StartDate = #date(2025, 10, 1),
+				    EndDate = List.Max({Date.From(DateTime.LocalNow()), #date(2026, 12, 31)}),
+				    DayCount = Duration.Days(EndDate - StartDate) + 1,
+				    DateList = List.Dates(StartDate, DayCount, #duration(1, 0, 0, 0)),
+				    Table0 = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}),
+				    Typed = Table.TransformColumnTypes(Table0, {{"Date", type date}}),
+				    AddMonthSort = Table.AddColumn(Typed, "MonthSort", each Date.Year([Date]) * 100 + Date.Month([Date]), Int64.Type),
+				    AddMonth = Table.AddColumn(AddMonthSort, "Month", each Date.ToText([Date], "MMM") & " '" & Text.End(Text.From(Date.Year([Date])), 2), type text),
+				    AddSeasonSort = Table.AddColumn(AddMonth, "SeasonSort", each if Date.Month([Date]) >= 10 then Date.Year([Date]) * 100 + 10 else (Date.Year([Date]) - 1) * 100 + 10, Int64.Type),
+				    AddSeason = Table.AddColumn(AddSeasonSort, "Season", each Text.From(if Date.Month([Date]) >= 10 then Date.Year([Date]) else Date.Year([Date]) - 1) & "-" & Text.End(Text.From((if Date.Month([Date]) >= 10 then Date.Year([Date]) else Date.Year([Date]) - 1) + 1), 2), type text),
+				    AddMonthName = Table.AddColumn(AddSeason, "MonthName", each Date.ToText([Date], "MMM"), type text),
+				    AddMonthNameSort = Table.AddColumn(AddMonthName, "MonthNameSort", each if Date.Month([Date]) >= 10 then Date.Month([Date]) - 9 else Date.Month([Date]) + 3, Int64.Type)
+				in
+				    AddMonthNameSort
+

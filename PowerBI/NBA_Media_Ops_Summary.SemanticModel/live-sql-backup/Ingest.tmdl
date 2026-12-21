@@ -1,0 +1,442 @@
+table Ingest
+
+	measure Files = SUM ( Ingest[FileCount] )
+		formatString: #,0
+
+	measure 'Files last night' = ```
+			VAR d =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			RETURN
+				CALCULATE ( [Files], REMOVEFILTERS ( Dates ), Ingest[FileDate] = d )
+		```
+		formatString: #,0
+
+	measure 'Files last week' = ```
+			VAR endD =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			VAR startD = endD - 6
+			RETURN
+				CALCULATE (
+					[Files],
+					REMOVEFILTERS ( Dates ),
+					Ingest[FileDate] >= startD,
+					Ingest[FileDate] <= endD
+				)
+		```
+		formatString: #,0
+
+	measure 'Files prior week' = ```
+			VAR endD =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			VAR startD = endD - 13
+			VAR endP = endD - 7
+			RETURN
+				CALCULATE (
+					[Files],
+					REMOVEFILTERS ( Dates ),
+					Ingest[FileDate] >= startD,
+					Ingest[FileDate] <= endP
+				)
+		```
+		formatString: #,0
+		isHidden
+
+	measure 'Files total' = CALCULATE ( [Files], REMOVEFILTERS ( Dates ) )
+		formatString: #,0
+
+	measure 'Files on latest day' = ```
+			VAR d =
+				CALCULATE (
+					MAX ( Ingest[FileDate] ),
+					REMOVEFILTERS ( Dates ),
+					REMOVEFILTERS ( Ingest[FileHour] )
+				)
+			RETURN
+				CALCULATE ( [Files], REMOVEFILTERS ( Dates ), Ingest[FileDate] = d )
+		```
+		formatString: #,0
+
+	measure 'Games covered' = DISTINCTCOUNT ( Ingest[GameNo] )
+		formatString: #,0
+
+	measure Melts =
+			CALCULATE ( [Files], Ingest[GameType] IN { "National Melts", "Local Melts" } )
+		formatString: #,0
+
+	measure 'Avg files per game' = DIVIDE ( [Files], [Games covered] )
+		formatString: #,0.0
+
+	measure 'Vs prior week' = DIVIDE ( [Files last week] - [Files prior week], [Files prior week] )
+		formatString: 0.0%
+
+	measure 'Files in period' = ```
+			VAR p = SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR latest = MAX ( Ingest[FileDate] )
+			RETURN
+				SWITCH (
+					p,
+					"Last Night", CALCULATE ( [Files], Ingest[FileDate] = latest ),
+					"This Week", CALCULATE ( [Files], Ingest[FileDate] >= latest - 6, Ingest[FileDate] <= latest ),
+					"This Month",
+						CALCULATE (
+							[Files],
+							YEAR ( Ingest[FileDate] ) = YEAR ( latest ),
+							MONTH ( Ingest[FileDate] ) = MONTH ( latest )
+						),
+					[Files]
+				)
+		```
+		formatString: #,0
+
+	measure 'Files 7 day avg' = ```
+			VAR d = MAX ( Ingest[FileDate] )
+			RETURN
+				CALCULATE (
+					DIVIDE ( [Files], 7 ),
+					REMOVEFILTERS ( Games[Partner] ),
+					Ingest[FileDate] > d - 7,
+					Ingest[FileDate] <= d
+				)
+		```
+		formatString: #,0.0
+
+	measure 'Games last night' = ```
+			VAR d =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			RETURN
+				CALCULATE (
+					DISTINCTCOUNT ( Ingest[GameNo] ),
+					REMOVEFILTERS ( Dates ),
+					Ingest[FileDate] = d
+				)
+		```
+		formatString: #,0
+
+	measure 'Games last week' = ```
+			VAR endD =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			VAR startD = endD - 6
+			RETURN
+				CALCULATE (
+					DISTINCTCOUNT ( Ingest[GameNo] ),
+					REMOVEFILTERS ( Dates ),
+					Ingest[FileDate] >= startD,
+					Ingest[FileDate] <= endD
+				)
+		```
+		formatString: #,0
+
+	measure 'Melts per game last night' = DIVIDE ( [Files last night], [Games last night] )
+		formatString: #,0.0
+
+	measure 'Melts per game last week' = DIVIDE ( [Files last week], [Games last week] )
+		formatString: #,0.0
+
+	measure 'Daily average last week' = DIVIDE ( [Files last week], 7 )
+		formatString: #,0.0
+
+	measure 'Game days' = DISTINCTCOUNT ( Ingest[FileDate] )
+		formatString: #,0
+
+	measure 'Total size' = DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 )
+		formatString: "0.00\\ \\T\\B"
+
+	measure 'Total size all' = CALCULATE ( [Total size], REMOVEFILTERS ( Dates ) )
+		formatString: "0.00\\ \\T\\B"
+
+	measure 'Busiest day' = ```
+			VAR DayTotals =
+				ADDCOLUMNS ( VALUES ( Ingest[FileDate] ), "@Files", CALCULATE ( [Files] ) )
+			VAR TopDay =
+				TOPN ( 1, FILTER ( DayTotals, NOT ISBLANK ( Ingest[FileDate] ) ), [@Files], DESC )
+			VAR d =
+				MAXX ( TopDay, Ingest[FileDate] )
+			VAR n =
+				MAXX ( TopDay, [@Files] )
+			RETURN
+				IF ( ISBLANK ( d ), BLANK (), FORMAT ( d, "dd mmm" ) & " (" & FORMAT ( n, "#,0" ) & ")" )
+		```
+
+	measure 'Busiest day files' = ```
+			VAR DayTotals =
+				ADDCOLUMNS ( VALUES ( Ingest[FileDate] ), "@Files", CALCULATE ( [Files] ) )
+			VAR TopDay =
+				TOPN ( 1, FILTER ( DayTotals, NOT ISBLANK ( Ingest[FileDate] ) ), [@Files], DESC )
+			RETURN
+				MAXX ( TopDay, [@Files] )
+		```
+		formatString: #,0
+
+	measure 'Busiest day last week' = ```
+			VAR endD =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			VAR DayTotals =
+				CALCULATETABLE (
+					ADDCOLUMNS ( VALUES ( Ingest[FileDate] ), "@Files", CALCULATE ( [Files] ) ),
+					REMOVEFILTERS ( Dates ),
+					Ingest[FileDate] >= endD - 6,
+					Ingest[FileDate] <= endD
+				)
+			VAR TopDay =
+				TOPN ( 1, DayTotals, [@Files], DESC )
+			VAR d =
+				MAXX ( TopDay, Ingest[FileDate] )
+			VAR n =
+				MAXX ( TopDay, [@Files] )
+			RETURN
+				IF ( ISBLANK ( d ), BLANK (), FORMAT ( d, "dd mmm" ) & " (" & FORMAT ( n, "#,0" ) & ")" )
+		```
+
+	measure 'Files subtitle' = FORMAT ( [Game days], "#,0" ) & " game days in scope"
+
+	measure 'Size subtitle' =
+			"avg " & FORMAT ( DIVIDE ( DIVIDE ( SUM ( Ingest[Bytes] ), [Files] ), 1024 * 1024 * 1024 ), "0.0" ) & " GB / file"
+
+	measure 'Games subtitle' =
+			VAR peak =
+				MAXX ( VALUES ( Ingest[FileDate] ), CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ) ) )
+			RETURN
+				"peak " & FORMAT ( peak, "0" ) & " / 15 games in a day"
+
+	measure 'Melts subtitle' = FORMAT ( DIVIDE ( [Melts], [Files] ), "0%" ) & " of all files"
+
+	measure 'Avg subtitle' =
+			"melts / game " & FORMAT ( DIVIDE ( [Melts], [Games covered] ), "#,0" )
+
+	measure 'Busiest subtitle' = [Busiest day]
+
+	measure 'Arrival window' = ```
+			VAR d =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			VAR a =
+				CALCULATE ( MIN ( Ingest[FirstOn] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = d )
+			VAR b =
+				CALCULATE ( MAX ( Ingest[LastOn] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = d )
+			VAR mins =
+				DATEDIFF ( a, b, MINUTE )
+			RETURN
+				IF ( ISBLANK ( a ) || ISBLANK ( b ), BLANK (), FORMAT ( INT ( mins / 60 ), "0" ) & "h " & FORMAT ( MOD ( mins, 60 ), "00" ) & "m" )
+		```
+
+	measure 'Last night label' = ```
+			VAR d =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			RETURN
+				FORMAT ( d, "ddd dd mmm yyyy" )
+		```
+
+	measure 'Last night detail' = ```
+			VAR d =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			VAR sz =
+				CALCULATE ( [Total size], REMOVEFILTERS ( Dates ), Ingest[FileDate] = d )
+			RETURN
+				FORMAT ( [Games last night], "#,0" ) & " games · " & FORMAT ( sz, "0.00" ) & " TB"
+		```
+
+	measure 'Last week label' = ```
+			VAR endD =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			RETURN
+				FORMAT ( endD - 6, "dd mmm" ) & " – " & FORMAT ( endD, "dd mmm yyyy" )
+		```
+
+	measure 'Games total' = CALCULATE ( [Games covered], REMOVEFILTERS ( Dates ) )
+		formatString: #,0
+
+	measure 'Total detail' =
+			FORMAT ( [Games total], "#,0" ) & " games · " & FORMAT ( [Total size all], "0.00" ) & " TB"
+
+	measure 'Last week detail' = ```
+			VAR endD =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			VAR sz =
+				CALCULATE ( [Total size], REMOVEFILTERS ( Dates ), Ingest[FileDate] >= endD - 6, Ingest[FileDate] <= endD )
+			RETURN
+				FORMAT ( [Games last week], "#,0" ) & " games · " & FORMAT ( sz, "0.00" ) & " TB"
+		```
+
+	measure 'Season label' = ```
+			VAR d =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			VAR y =
+				YEAR ( d )
+			RETURN
+				"Season "
+					& IF (
+						MONTH ( d ) >= 10,
+						FORMAT ( y, "0" ) & "-" & FORMAT ( MOD ( y + 1, 100 ), "00" ),
+						FORMAT ( y - 1, "0" ) & "-" & FORMAT ( MOD ( y, 100 ), "00" )
+					)
+		```
+
+	measure 'Refreshed label' = ```
+			VAR d =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			RETURN
+				"Refreshed " & FORMAT ( d, "dd mmm yyyy" )
+		```
+
+	measure 'Filters applied' = ```
+			VAR seasons =
+				IF ( ISFILTERED ( Dates[Season] ), "Season: " & CONCATENATEX ( VALUES ( Dates[Season] ), Dates[Season], ", " ), "" )
+			VAR months =
+				IF ( ISFILTERED ( Dates[Month] ), " Month: " & CONCATENATEX ( VALUES ( Dates[Month] ), Dates[Month], ", " ), "" )
+			VAR dates =
+				IF (
+					ISFILTERED ( Dates[Date] ),
+					" Dates: " & FORMAT ( MIN ( Dates[Date] ), "yyyy-mm-dd" ) & " → " & FORMAT ( MAX ( Dates[Date] ), "yyyy-mm-dd" ),
+					""
+				)
+			VAR partners =
+				IF ( ISFILTERED ( Games[Partner] ), " Partner: " & CONCATENATEX ( VALUES ( Games[Partner] ), Games[Partner], ", " ), "" )
+			VAR types =
+				IF ( ISFILTERED ( Ingest[GameType] ), " Type: " & CONCATENATEX ( VALUES ( Ingest[GameType] ), Ingest[GameType], ", " ), "" )
+			VAR team =
+				IF ( ISFILTERED ( Games[HomeTeam] ), " Team: " & CONCATENATEX ( VALUES ( Games[HomeTeam] ), Games[HomeTeam], ", " ), "" )
+			VAR txt = seasons & months & dates & partners & types & team
+			RETURN
+				IF ( txt = "", "No filters applied – showing all data", "Filters applied:" & txt )
+		```
+
+	measure 'Active subtitle' = "users with a login in this period"
+
+	measure 'Today subtitle' = ```
+			VAR d =
+				CALCULATE ( MAX ( Logins[LoginDate] ), REMOVEFILTERS ( Dates ) )
+			RETURN
+				FORMAT ( d, "dd mmm yyyy" )
+		```
+
+	measure 'Logins subtitle' = FORMAT ( COUNTROWS ( Logins ), "#,0" ) & " user-days"
+
+	measure 'Dau subtitle' =
+			"over " & FORMAT ( DISTINCTCOUNT ( Logins[LoginDate] ), "#,0" ) & " days with logins"
+
+	measure 'National files' = CALCULATE ( [Files], Ingest[GameType] = "National Melts" )
+		formatString: #,0
+
+	measure 'Local files' = CALCULATE ( [Files], Ingest[GameType] = "Local Melts" )
+		formatString: #,0
+
+	measure 'Highlights files' = CALCULATE ( [Files], Ingest[GameType] = "Highlights" )
+		formatString: #,0
+
+	measure 'Slo-Mo files' = CALCULATE ( [Files], Ingest[GameType] = "Slo-Mo" )
+		formatString: #,0
+
+	measure 'Size GB' = DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 )
+		formatString: #,0.0
+
+	measure 'Types present' = ```
+			VAR n =
+				IF ( [National files] > 0, 1, 0 )
+					+ IF ( [Local files] > 0, 1, 0 )
+					+ IF ( [Highlights files] > 0, 1, 0 )
+					+ IF ( [Slo-Mo files] > 0, 1, 0 )
+			RETURN
+				FORMAT ( n, "0" ) & "/4"
+		```
+
+	measure 'Proxy ready' = BLANK ()
+	measure 'Archived' = BLANK ()
+
+	measure 'First melt arrived' = ```
+			VAR d =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			RETURN
+				CALCULATE ( MIN ( Ingest[FirstOn] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = d )
+		```
+		formatString: "h:mm AM/PM"
+
+	measure 'Last melt arrived' = ```
+			VAR d =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			RETURN
+				CALCULATE ( MAX ( Ingest[LastOn] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = d )
+		```
+		formatString: "h:mm AM/PM"
+
+	measure 'Registered users' = BLANK ()
+
+	measure 'Active users' = DISTINCTCOUNT ( Logins[UserId] )
+		formatString: #,0
+
+	measure 'Logged in today' = ```
+			VAR d =
+				CALCULATE ( MAX ( Logins[LoginDate] ), REMOVEFILTERS ( Dates ) )
+			RETURN
+				CALCULATE (
+					DISTINCTCOUNT ( Logins[UserId] ),
+					REMOVEFILTERS ( Dates ),
+					Logins[LoginDate] = d
+				)
+		```
+		formatString: #,0
+
+	measure 'Total logins' = SUM ( Logins[LoginCount] )
+		formatString: #,0
+
+	measure 'Avg daily active users' =
+			AVERAGEX ( VALUES ( Logins[LoginDate] ), CALCULATE ( DISTINCTCOUNT ( Logins[UserId] ) ) )
+		formatString: #,0.0
+
+	measure 'Inactive users' = BLANK ()
+
+	column GameNo
+		dataType: string
+		summarizeBy: none
+		sourceColumn: GameNo
+
+	column GameType
+		dataType: string
+		summarizeBy: none
+		sourceColumn: GameType
+
+	column FileDate
+		dataType: dateTime
+		formatString: m/d/yyyy
+		summarizeBy: none
+		sourceColumn: FileDate
+
+	column FileHour
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: FileHour
+
+	column FileCount
+		dataType: int64
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: FileCount
+		isHidden
+
+	column Bytes
+		dataType: int64
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: Bytes
+		isHidden
+
+	column FirstOn
+		dataType: dateTime
+		formatString: "m/d/yyyy h:mm AM/PM"
+		summarizeBy: none
+		sourceColumn: FirstOn
+		isHidden
+
+	column LastOn
+		dataType: dateTime
+		formatString: "m/d/yyyy h:mm AM/PM"
+		summarizeBy: none
+		sourceColumn: LastOn
+		isHidden
+
+	partition Ingest = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(UATServer, UATDatabase, [Query="SELECT CAST(VExtn.PFT_Game_No AS varchar(50)) AS GameNo, CASE WHEN VExtn.PFT_Asset_Type IS NULL OR LTRIM(RTRIM(VExtn.PFT_Asset_Type)) = '' THEN 'Unknown' WHEN VExtn.PFT_Asset_Type IN ('National', 'National Melts') THEN 'National Melts' WHEN VExtn.PFT_Asset_Type IN ('Local Melts', 'Local') THEN 'Local Melts' WHEN VExtn.PFT_Asset_Type IN ('Highlights', 'Highlight') THEN 'Highlights' WHEN VExtn.PFT_Asset_Type IN ('Slo Mo', 'Slo-Mo', 'Slomo Footage', 'Slomo') THEN 'Slo-Mo' WHEN VExtn.PFT_Asset_Type IN ('Classic Game', 'Classic') THEN 'Classic Game' ELSE VExtn.PFT_Asset_Type END AS GameType, CAST(DAB.CreatedOn AS date) AS FileDate, DATEPART(hour, DAB.CreatedOn) AS FileHour, COUNT(*) AS FileCount, SUM(TRY_CAST(DAB.FileSize AS bigint)) AS Bytes, MIN(DAB.CreatedOn) AS FirstOn, MAX(DAB.CreatedOn) AS LastOn FROM mediaarchive.Dam_AssetBases AS DAB INNER JOIN mediaarchive.Dam_NBAVideosExtn AS VExtn ON DAB.Id = VExtn.Id WHERE DAB.IsDeleted = 0 AND VExtn.PFT_Game_No IS NOT NULL GROUP BY VExtn.PFT_Game_No, VExtn.PFT_Asset_Type, CAST(DAB.CreatedOn AS date), DATEPART(hour, DAB.CreatedOn)"])
+				in
+					Source

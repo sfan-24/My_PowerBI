@@ -1,0 +1,842 @@
+table Downloads
+
+	measure 'Download files' = ```
+			VAR season =
+				SELECTEDVALUE ( SeasonPick[Season], "All" )
+			VAR types =
+				VALUES ( Ingest[GameType] )
+			VAR barOn =
+				ISFILTERED ( DownloadAxis[Label] )
+			VAR anchor =
+				SELECTEDVALUE ( DownloadAxis[Anchor] )
+			VAR grain =
+				SELECTEDVALUE ( DownloadAxis[Grain], "Day" )
+			VAR sliceStart =
+				SWITCH (
+					grain,
+					"Year", DATE ( YEAR ( anchor ), 1, 1 ),
+					"Month", DATE ( YEAR ( anchor ), MONTH ( anchor ), 1 ),
+					DATE ( YEAR ( anchor ), MONTH ( anchor ), DAY ( anchor ) )
+				)
+			VAR sliceEnd =
+				SWITCH (
+					grain,
+					"Year", DATE ( YEAR ( anchor ), 12, 31 ),
+					"Month", EOMONTH ( sliceStart, 0 ),
+					sliceStart
+				)
+			VAR useBar =
+				barOn && NOT ISBLANK ( anchor )
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR latest =
+				CALCULATE ( MAX ( Downloads[DownloadDate] ), REMOVEFILTERS ( Dates ), REMOVEFILTERS ( DownloadAxis ), REMOVEFILTERS ( Ingest ) )
+			VAR endD =
+				DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+			VAR winStart =
+				SWITCH ( p, "Last Night", endD, "This Week", endD - 6, "This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 ) )
+			VAR periodOn =
+				p = "Last Night" || p = "This Week" || p = "This Month"
+			VAR lo =
+				IF ( useBar, IF ( periodOn, MAX ( sliceStart, winStart ), sliceStart ), IF ( periodOn, winStart, BLANK () ) )
+			VAR hi =
+				IF ( useBar, IF ( periodOn, MIN ( sliceEnd, endD ), sliceEnd ), IF ( periodOn, endD, BLANK () ) )
+			VAR clip =
+				NOT ISBLANK ( lo )
+			VAR seasonAll =
+				season = "All" || ISBLANK ( season )
+			RETURN
+				IF (
+					clip,
+					IF (
+						seasonAll,
+						CALCULATE ( SUM ( Downloads[FileCount] ), Downloads[DownloadDate] >= lo, Downloads[DownloadDate] <= hi, KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+						CALCULATE ( SUM ( Downloads[FileCount] ), Dates[Season] = season, Downloads[DownloadDate] >= lo, Downloads[DownloadDate] <= hi, KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) )
+					),
+					IF (
+						p = "Everything",
+						IF (
+							seasonAll,
+							CALCULATE ( SUM ( Downloads[FileCount] ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+							CALCULATE ( SUM ( Downloads[FileCount] ), Dates[Season] = season, KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) )
+						),
+						IF (
+							seasonAll,
+							CALCULATE ( SUM ( Downloads[FileCount] ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+							CALCULATE ( SUM ( Downloads[FileCount] ), Dates[Season] = season, KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) )
+						)
+					)
+				)
+		```
+		formatString: #,0
+
+	measure 'Download GB' = ```
+			VAR season =
+				SELECTEDVALUE ( SeasonPick[Season], "All" )
+			VAR types =
+				VALUES ( Ingest[GameType] )
+			VAR barOn =
+				ISFILTERED ( DownloadAxis[Label] )
+			VAR anchor =
+				SELECTEDVALUE ( DownloadAxis[Anchor] )
+			VAR grain =
+				SELECTEDVALUE ( DownloadAxis[Grain], "Day" )
+			VAR sliceStart =
+				SWITCH (
+					grain,
+					"Year", DATE ( YEAR ( anchor ), 1, 1 ),
+					"Month", DATE ( YEAR ( anchor ), MONTH ( anchor ), 1 ),
+					DATE ( YEAR ( anchor ), MONTH ( anchor ), DAY ( anchor ) )
+				)
+			VAR sliceEnd =
+				SWITCH (
+					grain,
+					"Year", DATE ( YEAR ( anchor ), 12, 31 ),
+					"Month", EOMONTH ( sliceStart, 0 ),
+					sliceStart
+				)
+			VAR useBar =
+				barOn && NOT ISBLANK ( anchor )
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR latest =
+				CALCULATE ( MAX ( Downloads[DownloadDate] ), REMOVEFILTERS ( Dates ), REMOVEFILTERS ( DownloadAxis ), REMOVEFILTERS ( Ingest ) )
+			VAR endD =
+				DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+			VAR winStart =
+				SWITCH ( p, "Last Night", endD, "This Week", endD - 6, "This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 ) )
+			VAR periodOn =
+				p = "Last Night" || p = "This Week" || p = "This Month"
+			VAR lo =
+				IF ( useBar, IF ( periodOn, MAX ( sliceStart, winStart ), sliceStart ), IF ( periodOn, winStart, BLANK () ) )
+			VAR hi =
+				IF ( useBar, IF ( periodOn, MIN ( sliceEnd, endD ), sliceEnd ), IF ( periodOn, endD, BLANK () ) )
+			VAR clip =
+				NOT ISBLANK ( lo )
+			VAR seasonAll =
+				season = "All" || ISBLANK ( season )
+			RETURN
+				IF (
+					clip,
+					IF (
+						seasonAll,
+						CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), Downloads[DownloadDate] >= lo, Downloads[DownloadDate] <= hi, KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+						CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), Dates[Season] = season, Downloads[DownloadDate] >= lo, Downloads[DownloadDate] <= hi, KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) )
+					),
+					IF (
+						p = "Everything",
+						IF (
+							seasonAll,
+							CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+							CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), Dates[Season] = season, KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) )
+						),
+						IF (
+							seasonAll,
+							CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+							CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), Dates[Season] = season, KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) )
+						)
+					)
+				)
+		```
+		formatString: #,0.0
+
+	measure 'User files' = ```
+			VAR season =
+				SELECTEDVALUE ( SeasonPick[Season], "All" )
+			VAR seasonAll =
+				season = "All" || ISBLANK ( season )
+			VAR types =
+				VALUES ( Ingest[GameType] )
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR latest =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			VAR endD =
+				DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+			VAR winStart =
+				SWITCH (
+					p,
+					"Last Night", endD,
+					"This Week", endD - 6,
+					"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				)
+			VAR periodOn =
+				NOT ISBLANK ( endD )
+					&& ( p = "Last Night" || p = "This Week" || p = "This Month" )
+			RETURN
+				IF (
+					periodOn,
+					IF (
+						seasonAll,
+						CALCULATE ( SUM ( Downloads[FileCount] ), REMOVEFILTERS ( Dates ), Dates[Date] >= winStart, Dates[Date] <= endD, KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+						CALCULATE ( SUM ( Downloads[FileCount] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Dates[Date] >= winStart, Dates[Date] <= endD, KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) )
+					),
+					IF (
+						p = "Everything" || ISBLANK ( p ),
+						IF (
+							seasonAll,
+							CALCULATE ( SUM ( Downloads[FileCount] ), REMOVEFILTERS ( Dates ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+							CALCULATE ( SUM ( Downloads[FileCount] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) )
+						),
+						IF (
+							seasonAll,
+							CALCULATE ( SUM ( Downloads[FileCount] ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+							CALCULATE ( SUM ( Downloads[FileCount] ), Dates[Season] = season, KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) )
+						)
+					)
+				)
+		```
+		formatString: #,0
+
+	measure 'User GB' = ```
+			VAR season =
+				SELECTEDVALUE ( SeasonPick[Season], "All" )
+			VAR seasonAll =
+				season = "All" || ISBLANK ( season )
+			VAR types =
+				VALUES ( Ingest[GameType] )
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR latest =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			VAR endD =
+				DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+			VAR winStart =
+				SWITCH (
+					p,
+					"Last Night", endD,
+					"This Week", endD - 6,
+					"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				)
+			VAR periodOn =
+				NOT ISBLANK ( endD )
+					&& ( p = "Last Night" || p = "This Week" || p = "This Month" )
+			RETURN
+				IF (
+					periodOn,
+					IF (
+						seasonAll,
+						CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), REMOVEFILTERS ( Dates ), Dates[Date] >= winStart, Dates[Date] <= endD, KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+						CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Dates[Date] >= winStart, Dates[Date] <= endD, KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) )
+					),
+					IF (
+						p = "Everything" || ISBLANK ( p ),
+						IF (
+							seasonAll,
+							CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), REMOVEFILTERS ( Dates ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+							CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), REMOVEFILTERS ( Dates ), Dates[Season] = season, KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) )
+						),
+						IF (
+							seasonAll,
+							CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+							CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), Dates[Season] = season, KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) )
+						)
+					)
+				)
+		```
+		formatString: #,0.0
+
+	measure 'Chart download GB' = ```
+			VAR anchor =
+				MAX ( DownloadAxis[Anchor] )
+			VAR rowGrain =
+				SELECTEDVALUE ( DownloadAxis[Grain], "Day" )
+			VAR picked =
+				CALCULATE ( SELECTEDVALUE ( DownloadAxis[Grain] ), ALLSELECTED ( DownloadAxis[Grain] ) )
+			VAR grain =
+				IF ( ISBLANK ( picked ), "Day", picked )
+			VAR season =
+				SELECTEDVALUE ( SeasonPick[Season], "All" )
+			VAR seasonAll =
+				season = "All" || ISBLANK ( season )
+			VAR types =
+				VALUES ( Ingest[GameType] )
+			VAR months =
+				VALUES ( Dates[Month] )
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR latest =
+				CALCULATE ( MAX ( Downloads[DownloadDate] ), REMOVEFILTERS ( Dates ), REMOVEFILTERS ( DownloadAxis ), REMOVEFILTERS ( Ingest ) )
+			VAR endD =
+				DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+			VAR winStart =
+				SWITCH (
+					p,
+					"Last Night", endD,
+					"This Week", endD - 6,
+					"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				)
+			VAR periodOn =
+				NOT ISBLANK ( endD )
+					&& ( p = "Last Night" || p = "This Week" || p = "This Month" )
+			VAR sliceStart =
+				SWITCH (
+					grain,
+					"Year", DATE ( YEAR ( anchor ), 1, 1 ),
+					"Month", DATE ( YEAR ( anchor ), MONTH ( anchor ), 1 ),
+					DATE ( YEAR ( anchor ), MONTH ( anchor ), DAY ( anchor ) )
+				)
+			VAR sliceEnd =
+				SWITCH (
+					grain,
+					"Year", DATE ( YEAR ( anchor ), 12, 31 ),
+					"Month", EOMONTH ( sliceStart, 0 ),
+					sliceStart
+				)
+			VAR fromD =
+				IF ( periodOn, MAX ( sliceStart, winStart ), sliceStart )
+			VAR toD =
+				IF ( periodOn, MIN ( sliceEnd, endD ), sliceEnd )
+			VAR result =
+				IF (
+					rowGrain <> grain || ( periodOn && fromD > toD ),
+					BLANK (),
+					IF (
+						p = "Custom",
+						IF (
+							seasonAll,
+							CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), REMOVEFILTERS ( DownloadAxis ), REMOVEFILTERS ( Ingest ), Dates[Date] >= fromD, Dates[Date] <= toD, KEEPFILTERS ( TREATAS ( months, Dates[Month] ) ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+							CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), REMOVEFILTERS ( DownloadAxis ), REMOVEFILTERS ( Ingest ), Dates[Season] = season, Dates[Date] >= fromD, Dates[Date] <= toD, KEEPFILTERS ( TREATAS ( months, Dates[Month] ) ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) )
+						),
+						IF (
+							seasonAll,
+							CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), REMOVEFILTERS ( DownloadAxis ), REMOVEFILTERS ( Ingest ), Dates[Date] >= fromD, Dates[Date] <= toD, KEEPFILTERS ( TREATAS ( months, Dates[Month] ) ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+							CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), REMOVEFILTERS ( DownloadAxis ), REMOVEFILTERS ( Ingest ), Dates[Season] = season, Dates[Date] >= fromD, Dates[Date] <= toD, KEEPFILTERS ( TREATAS ( months, Dates[Month] ) ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) )
+						)
+					)
+				)
+			RETURN
+				result
+		```
+		formatString: "#,0 GB"
+
+	measure 'Chart download files' = ```
+			VAR anchor =
+				MAX ( DownloadAxis[Anchor] )
+			VAR rowGrain =
+				SELECTEDVALUE ( DownloadAxis[Grain], "Day" )
+			VAR picked =
+				CALCULATE ( SELECTEDVALUE ( DownloadAxis[Grain] ), ALLSELECTED ( DownloadAxis[Grain] ) )
+			VAR grain =
+				IF ( ISBLANK ( picked ), "Day", picked )
+			VAR season =
+				SELECTEDVALUE ( SeasonPick[Season], "All" )
+			VAR seasonAll =
+				season = "All" || ISBLANK ( season )
+			VAR types =
+				VALUES ( Ingest[GameType] )
+			VAR months =
+				VALUES ( Dates[Month] )
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR latest =
+				CALCULATE ( MAX ( Downloads[DownloadDate] ), REMOVEFILTERS ( Dates ), REMOVEFILTERS ( DownloadAxis ), REMOVEFILTERS ( Ingest ) )
+			VAR endD =
+				DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+			VAR winStart =
+				SWITCH (
+					p,
+					"Last Night", endD,
+					"This Week", endD - 6,
+					"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				)
+			VAR periodOn =
+				NOT ISBLANK ( endD )
+					&& ( p = "Last Night" || p = "This Week" || p = "This Month" )
+			VAR sliceStart =
+				SWITCH (
+					grain,
+					"Year", DATE ( YEAR ( anchor ), 1, 1 ),
+					"Month", DATE ( YEAR ( anchor ), MONTH ( anchor ), 1 ),
+					DATE ( YEAR ( anchor ), MONTH ( anchor ), DAY ( anchor ) )
+				)
+			VAR sliceEnd =
+				SWITCH (
+					grain,
+					"Year", DATE ( YEAR ( anchor ), 12, 31 ),
+					"Month", EOMONTH ( sliceStart, 0 ),
+					sliceStart
+				)
+			VAR fromD =
+				IF ( periodOn, MAX ( sliceStart, winStart ), sliceStart )
+			VAR toD =
+				IF ( periodOn, MIN ( sliceEnd, endD ), sliceEnd )
+			VAR result =
+				IF (
+					rowGrain <> grain || ( periodOn && fromD > toD ),
+					BLANK (),
+					IF (
+						p = "Custom",
+						IF (
+							seasonAll,
+							CALCULATE ( SUM ( Downloads[FileCount] ), REMOVEFILTERS ( DownloadAxis ), REMOVEFILTERS ( Ingest ), Dates[Date] >= fromD, Dates[Date] <= toD, KEEPFILTERS ( TREATAS ( months, Dates[Month] ) ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+							CALCULATE ( SUM ( Downloads[FileCount] ), REMOVEFILTERS ( DownloadAxis ), REMOVEFILTERS ( Ingest ), Dates[Season] = season, Dates[Date] >= fromD, Dates[Date] <= toD, KEEPFILTERS ( TREATAS ( months, Dates[Month] ) ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) )
+						),
+						IF (
+							seasonAll,
+							CALCULATE ( SUM ( Downloads[FileCount] ), REMOVEFILTERS ( DownloadAxis ), REMOVEFILTERS ( Ingest ), Dates[Date] >= fromD, Dates[Date] <= toD, KEEPFILTERS ( TREATAS ( months, Dates[Month] ) ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+							CALCULATE ( SUM ( Downloads[FileCount] ), REMOVEFILTERS ( DownloadAxis ), REMOVEFILTERS ( Ingest ), Dates[Season] = season, Dates[Date] >= fromD, Dates[Date] <= toD, KEEPFILTERS ( TREATAS ( months, Dates[Month] ) ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) )
+						)
+					)
+				)
+			RETURN
+				result
+		```
+		formatString: #,0
+
+	measure 'Donut GB' = ```
+			VAR types =
+				VALUES ( Ingest[GameType] )
+			VAR months =
+				VALUES ( Dates[Month] )
+			VAR barOn =
+				ISFILTERED ( DownloadAxis[Label] )
+			VAR anchor =
+				SELECTEDVALUE ( DownloadAxis[Anchor] )
+			VAR grain =
+				SELECTEDVALUE ( DownloadAxis[Grain], "Day" )
+			VAR sliceStart =
+				SWITCH (
+					grain,
+					"Year", DATE ( YEAR ( anchor ), 1, 1 ),
+					"Month", DATE ( YEAR ( anchor ), MONTH ( anchor ), 1 ),
+					DATE ( YEAR ( anchor ), MONTH ( anchor ), DAY ( anchor ) )
+				)
+			VAR sliceEnd =
+				SWITCH (
+					grain,
+					"Year", DATE ( YEAR ( anchor ), 12, 31 ),
+					"Month", EOMONTH ( sliceStart, 0 ),
+					sliceStart
+				)
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR latest =
+				CALCULATE ( MAX ( Downloads[DownloadDate] ), REMOVEFILTERS ( Dates ), REMOVEFILTERS ( DownloadAxis ), REMOVEFILTERS ( Ingest ), REMOVEFILTERS ( Downloads[GameType] ), REMOVEFILTERS ( AppUsers ), REMOVEFILTERS ( Downloads[UserId] ) )
+			VAR endD =
+				DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+			VAR winStart =
+				SWITCH (
+					p,
+					"Last Night", endD,
+					"This Week", endD - 6,
+					"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				)
+			VAR periodOn =
+				NOT ISBLANK ( endD )
+					&& ( p = "Last Night" || p = "This Week" || p = "This Month" )
+			VAR monthOn =
+				ISFILTERED ( Dates[Month] )
+			VAR dateOn =
+				ISFILTERED ( Dates[Date] )
+			RETURN
+				IF (
+					barOn && NOT ISBLANK ( anchor ),
+					CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), REMOVEFILTERS ( DownloadAxis ), REMOVEFILTERS ( Ingest ), Downloads[DownloadDate] >= sliceStart, Downloads[DownloadDate] <= sliceEnd, KEEPFILTERS ( TREATAS ( months, Dates[Month] ) ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+					IF (
+						periodOn,
+						CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), REMOVEFILTERS ( Ingest ), Downloads[DownloadDate] >= winStart, Downloads[DownloadDate] <= endD, KEEPFILTERS ( TREATAS ( months, Dates[Month] ) ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+						IF (
+							p = "Custom" || monthOn || dateOn,
+							CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), REMOVEFILTERS ( Ingest ), KEEPFILTERS ( TREATAS ( months, Dates[Month] ) ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) ),
+							CALCULATE ( DIVIDE ( SUM ( Downloads[Bytes] ), 1024 * 1024 * 1024 ), REMOVEFILTERS ( Ingest ), KEEPFILTERS ( TREATAS ( months, Dates[Month] ) ), KEEPFILTERS ( TREATAS ( types, Downloads[GameType] ) ) )
+						)
+					)
+				)
+		```
+		formatString: #,0.0
+
+	measure 'Donut center' =
+			FORMAT ( DIVIDE ( [Donut GB], 1024 ), "0.00" ) & " TB"
+
+	measure 'Type share' = ```
+			VAR name =
+				SELECTEDVALUE ( TypePick[Name] )
+			VAR gb =
+				CALCULATE ( [Donut GB], REMOVEFILTERS ( TypePick ), Downloads[GameType] = name )
+			VAR tot =
+				CALCULATE ( [Donut GB], REMOVEFILTERS ( TypePick ), REMOVEFILTERS ( Downloads[GameType] ) )
+			RETURN
+				name & "  " & FORMAT ( DIVIDE ( gb, 1024 ), "0.00" ) & " TB · " & FORMAT ( DIVIDE ( gb, tot ), "0%" )
+		```
+
+	measure 'National share' = ```
+			VAR gb =
+				CALCULATE ( [Donut GB], Downloads[GameType] = "National Melts" )
+			VAR tot =
+				CALCULATE ( [Donut GB], REMOVEFILTERS ( Downloads[GameType] ) )
+			RETURN
+				"National Melts  " & FORMAT ( DIVIDE ( gb, 1024 ), "0.00" ) & " TB · " & FORMAT ( DIVIDE ( gb, tot ), "0%" )
+		```
+
+	measure 'Local share' = ```
+			VAR gb =
+				CALCULATE ( [Donut GB], Downloads[GameType] = "Local Melts" )
+			VAR tot =
+				CALCULATE ( [Donut GB], REMOVEFILTERS ( Downloads[GameType] ) )
+			RETURN
+				"Local Melts  " & FORMAT ( DIVIDE ( gb, 1024 ), "0.00" ) & " TB · " & FORMAT ( DIVIDE ( gb, tot ), "0%" )
+		```
+
+	measure 'Highlights share' = ```
+			VAR gb =
+				CALCULATE ( [Donut GB], Downloads[GameType] = "Highlights" )
+			VAR tot =
+				CALCULATE ( [Donut GB], REMOVEFILTERS ( Downloads[GameType] ) )
+			RETURN
+				"Highlights  " & FORMAT ( DIVIDE ( gb, 1024 ), "0.00" ) & " TB · " & FORMAT ( DIVIDE ( gb, tot ), "0%" )
+		```
+
+	measure 'SloMo share' = ```
+			VAR gb =
+				CALCULATE ( [Donut GB], Downloads[GameType] = "Slo-Mo" )
+			VAR tot =
+				CALCULATE ( [Donut GB], REMOVEFILTERS ( Downloads[GameType] ) )
+			RETURN
+				"Slo-Mo  " & FORMAT ( DIVIDE ( gb, 1024 ), "0.00" ) & " TB · " & FORMAT ( DIVIDE ( gb, tot ), "0%" )
+		```
+
+	measure 'National legend' = ```
+			VAR gb =
+				CALCULATE ( [Download GB], Downloads[GameType] = "National Melts" )
+			VAR tot =
+				CALCULATE ( [Download GB], REMOVEFILTERS ( Downloads[GameType] ) )
+			RETURN
+				FORMAT ( DIVIDE ( gb, 1024 ), "0.00" ) & " TB · " & FORMAT ( DIVIDE ( gb, tot ), "0%" )
+		```
+
+	measure 'Local legend' = ```
+			VAR gb =
+				CALCULATE ( [Download GB], Downloads[GameType] = "Local Melts" )
+			VAR tot =
+				CALCULATE ( [Download GB], REMOVEFILTERS ( Downloads[GameType] ) )
+			RETURN
+				FORMAT ( DIVIDE ( gb, 1024 ), "0.00" ) & " TB · " & FORMAT ( DIVIDE ( gb, tot ), "0%" )
+		```
+
+	measure 'Highlights legend' = ```
+			VAR gb =
+				CALCULATE ( [Download GB], Downloads[GameType] = "Highlights" )
+			VAR tot =
+				CALCULATE ( [Download GB], REMOVEFILTERS ( Downloads[GameType] ) )
+			RETURN
+				FORMAT ( DIVIDE ( gb, 1024 ), "0.00" ) & " TB · " & FORMAT ( DIVIDE ( gb, tot ), "0%" )
+		```
+
+	measure 'SloMo legend' = ```
+			VAR gb =
+				CALCULATE ( [Download GB], Downloads[GameType] = "Slo-Mo" )
+			VAR tot =
+				CALCULATE ( [Download GB], REMOVEFILTERS ( Downloads[GameType] ) )
+			RETURN
+				FORMAT ( DIVIDE ( gb, 1024 ), "0.00" ) & " TB · " & FORMAT ( DIVIDE ( gb, tot ), "0%" )
+		```
+
+	measure 'Top rows label' = ```
+			VAR n =
+				[Unique downloaders]
+			VAR shown =
+				IF ( n > 10, 10, n )
+			RETURN
+				IF (
+					ISBLANK ( n ) || n = 0,
+					"Showing 0 rows",
+					"Showing first " & FORMAT ( shown, "0" ) & " of " & FORMAT ( n, "#,0" ) & " rows – refine filters or search."
+				)
+		```
+
+	measure 'Downloader GB' = [Donut GB]
+		formatString: "#,0 GB"
+
+	measure 'Downloaded size' = ```
+			VAR gb =
+				[Download GB]
+			RETURN
+				IF (
+					ISBLANK ( gb ),
+					BLANK (),
+					IF (
+						gb >= 1024,
+						FORMAT ( DIVIDE ( gb, 1024 ), "0.00" ) & " TB",
+						FORMAT ( gb, "#,0" ) & " GB"
+					)
+				)
+		```
+
+	measure 'Download TB' = DIVIDE ( [Download GB], 1024 )
+		formatString: "0.00 TB"
+
+	measure 'Download files subtitle' =
+			FORMAT ( COUNTROWS ( Downloads ), "#,0" ) & " download events"
+
+	measure 'Download size subtitle' =
+			"avg " & FORMAT ( DIVIDE ( [Download GB], [Download files] ), "0.0" ) & " GB / file"
+
+	measure 'Downloaders subtitle' = "users with ≥1 download"
+
+	measure 'Daily volume subtitle' =
+			"over " & FORMAT ( [Download days], "#,0" ) & " days with downloads"
+
+	measure 'Peak day label' = ```
+			VAR TopD =
+				TOPN ( 1, VALUES ( Downloads[DownloadDate] ), [Download GB], DESC )
+			RETURN
+				FORMAT ( MAXX ( TopD, Downloads[DownloadDate] ), "dd mmm yyyy" )
+		```
+
+	measure 'Each subtitle' =
+			FORMAT ( DIVIDE ( [Download files], [Unique downloaders] ), "#,0" ) & " files / user"
+
+	measure 'Unique downloaders' = ```
+			VAR season =
+				SELECTEDVALUE ( SeasonPick[Season], "All" )
+			VAR barOn =
+				ISFILTERED ( DownloadAxis[Label] )
+			VAR anchor =
+				SELECTEDVALUE ( DownloadAxis[Anchor] )
+			VAR grain =
+				SELECTEDVALUE ( DownloadAxis[Grain], "Day" )
+			VAR sliceStart =
+				SWITCH (
+					grain,
+					"Year", DATE ( YEAR ( anchor ), 1, 1 ),
+					"Month", DATE ( YEAR ( anchor ), MONTH ( anchor ), 1 ),
+					DATE ( YEAR ( anchor ), MONTH ( anchor ), DAY ( anchor ) )
+				)
+			VAR sliceEnd =
+				SWITCH (
+					grain,
+					"Year", DATE ( YEAR ( anchor ), 12, 31 ),
+					"Month", EOMONTH ( sliceStart, 0 ),
+					sliceStart
+				)
+			VAR useBar =
+				barOn && NOT ISBLANK ( anchor )
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR latest =
+				CALCULATE ( MAX ( Downloads[DownloadDate] ), REMOVEFILTERS ( Dates ), REMOVEFILTERS ( DownloadAxis ), REMOVEFILTERS ( Ingest ) )
+			VAR endD =
+				DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+			VAR winStart =
+				SWITCH ( p, "Last Night", endD, "This Week", endD - 6, "This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 ) )
+			VAR periodOn =
+				p = "Last Night" || p = "This Week" || p = "This Month"
+			VAR lo =
+				IF ( useBar, IF ( periodOn, MAX ( sliceStart, winStart ), sliceStart ), IF ( periodOn, winStart, BLANK () ) )
+			VAR hi =
+				IF ( useBar, IF ( periodOn, MIN ( sliceEnd, endD ), sliceEnd ), IF ( periodOn, endD, BLANK () ) )
+			VAR clip =
+				NOT ISBLANK ( lo )
+			VAR seasonAll =
+				season = "All" || ISBLANK ( season )
+			RETURN
+				IF (
+					clip,
+					IF (
+						seasonAll,
+						CALCULATE ( DISTINCTCOUNT ( Downloads[UserName] ), Downloads[UserId] > 0, Downloads[DownloadDate] >= lo, Downloads[DownloadDate] <= hi ),
+						CALCULATE ( DISTINCTCOUNT ( Downloads[UserName] ), Dates[Season] = season, Downloads[UserId] > 0, Downloads[DownloadDate] >= lo, Downloads[DownloadDate] <= hi )
+					),
+					IF (
+						p = "Everything",
+						IF (
+							seasonAll,
+							CALCULATE ( DISTINCTCOUNT ( Downloads[UserName] ), Downloads[UserId] > 0 ),
+							CALCULATE ( DISTINCTCOUNT ( Downloads[UserName] ), Dates[Season] = season, Downloads[UserId] > 0 )
+						),
+						IF (
+							seasonAll,
+							CALCULATE ( DISTINCTCOUNT ( Downloads[UserName] ), Downloads[UserId] > 0 ),
+							CALCULATE ( DISTINCTCOUNT ( Downloads[UserName] ), Dates[Season] = season, Downloads[UserId] > 0 )
+						)
+					)
+				)
+		```
+		formatString: #,0
+
+	measure 'Download days' = ```
+			VAR season =
+				SELECTEDVALUE ( SeasonPick[Season], "All" )
+			VAR seasonAll =
+				season = "All" || ISBLANK ( season )
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR latest =
+				CALCULATE ( MAX ( Downloads[DownloadDate] ), REMOVEFILTERS ( Dates ) )
+			VAR endD =
+				DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+			VAR winStart =
+				SWITCH (
+					p,
+					"Last Night", endD,
+					"This Week", endD - 6,
+					"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				)
+			VAR periodOn =
+				p = "Last Night" || p = "This Week" || p = "This Month"
+			RETURN
+				IF (
+					periodOn,
+					IF (
+						seasonAll,
+						CALCULATE ( DISTINCTCOUNT ( Downloads[DownloadDate] ), REMOVEFILTERS ( Dates ), Downloads[DownloadDate] >= winStart, Downloads[DownloadDate] <= endD ),
+						CALCULATE ( DISTINCTCOUNT ( Downloads[DownloadDate] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Downloads[DownloadDate] >= winStart, Downloads[DownloadDate] <= endD )
+					),
+					IF (
+						seasonAll,
+						DISTINCTCOUNT ( Downloads[DownloadDate] ),
+						CALCULATE ( DISTINCTCOUNT ( Downloads[DownloadDate] ), Dates[Season] = season )
+					)
+				)
+		```
+		formatString: #,0
+		isHidden
+
+	measure 'Avg daily volume' = DIVIDE ( [Download GB], [Download days] )
+		formatString: "0.00 GB"
+
+	measure 'Peak day' = MAXX ( VALUES ( Downloads[DownloadDate] ), [Download GB] )
+		formatString: "0.00 GB"
+
+	measure 'Avg per downloader' = DIVIDE ( [Download GB], [Unique downloaders] )
+		formatString: "0.00 GB"
+
+	measure 'Download over ingest' = DIVIDE ( [Download files], [Month files] )
+		formatString: 0.0%
+
+	column DownloadDate
+		dataType: dateTime
+		formatString: d mmm
+		summarizeBy: none
+		sourceColumn: DownloadDate
+
+	column UserName
+		dataType: string
+		summarizeBy: none
+		sourceColumn: UserName
+
+	column GameType
+		dataType: string
+		summarizeBy: none
+		sourceColumn: GameType
+
+	column FileCount
+		dataType: int64
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: FileCount
+		isHidden
+
+	column Bytes
+		dataType: int64
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: Bytes
+		isHidden
+
+	column UserId
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e5f6a7b8-c9d0-4123-e456-789abcdef012
+		summarizeBy: none
+		sourceColumn: UserId
+
+	column GameNo
+		dataType: string
+		isHidden
+		lineageTag: d4e5f6a7-b8c9-4012-d345-6789abcdef01
+		summarizeBy: none
+		sourceColumn: GameNo
+
+	partition Downloads = m
+		mode: import
+		source =
+				let
+				    Days = {
+				        #date(2025, 10, 22), #date(2025, 11, 8), #date(2025, 12, 15),
+				        #date(2026, 1, 18), #date(2026, 2, 12), #date(2026, 3, 4),
+				        #date(2026, 10, 20), #date(2026, 10, 28), #date(2026, 11, 11), #date(2026, 12, 2)
+				    },
+				    GamesByDay = {
+				        {#date(2025, 10, 22), "1001"},
+				        {#date(2025, 11, 8), "1002"},
+				        {#date(2025, 12, 15), "1003"},
+				        {#date(2026, 1, 18), "1004"},
+				        {#date(2026, 2, 12), "1005"},
+				        {#date(2026, 3, 4), "1006"},
+				        {#date(2026, 10, 20), "1007"},
+				        {#date(2026, 10, 28), "1010"},
+				        {#date(2026, 11, 11), "1008"},
+				        {#date(2026, 12, 2), "1009"}
+				    },
+				    Users = {
+				        {1, "Zane Patel", 10, 8310000000},
+				        {2, "Aaron Young", 12, 8280000000},
+				        {3, "Carlos Jackson", 11, 7120000000},
+				        {4, "Wendy Anderson", 9, 6980000000},
+				        {5, "Lena Kim", 8, 6680000000},
+				        {6, "Uma Mehta", 9, 6520000000},
+				        {7, "Fatima Chen", 9, 6190000000},
+				        {8, "Divya Owens", 7, 5720000000},
+				        {9, "Yara Kim", 7, 5620000000},
+				        {10, "Tyrone Harris", 7, 5490000000},
+				        {11, "Priya Shah", 6, 4980000000},
+				        {12, "Noah Bennett", 6, 4720000000},
+				        {13, "Sofia Alvarez", 5, 4410000000},
+				        {14, "Ethan Brooks", 5, 4180000000},
+				        {15, "Maya Rahman", 5, 3900000000},
+				        {16, "Liam Carter", 4, 3620000000},
+				        {17, "Nora Singh", 4, 3380000000},
+				        {18, "Owen Brooks", 4, 3110000000},
+				        {19, "Hana Sato", 3, 2860000000},
+				        {20, "Caleb Nguyen", 3, 2540000000},
+				        {21, "Iris Cole", 3, 2210000000},
+				        {22, "Jonah Reed", 2, 1980000000}
+				    },
+				    Types = {"National Melts", "Local Melts", "Highlights", "Slo-Mo"},
+				    DemoRows = {
+				        {#date(2026, 11, 23), "Sample", "National Melts", Int64.From(97), Int64.From(62504345633), Int64.From(0), "1008"},
+				        {#date(2026, 11, 23), "Sample", "Local Melts", Int64.From(32), Int64.From(20747240777), Int64.From(0), "1008"},
+				        {#date(2026, 11, 23), "Sample", "Highlights", Int64.From(75), Int64.From(48322687380), Int64.From(0), "1008"},
+				        {#date(2026, 11, 23), "Sample", "Slo-Mo", Int64.From(306), Int64.From(195916982530), Int64.From(0), "1008"},
+				        {#date(2026, 11, 24), "Sample", "National Melts", Int64.From(91), Int64.From(53692257560), Int64.From(0), "1008"},
+				        {#date(2026, 11, 24), "Sample", "Local Melts", Int64.From(30), Int64.From(17822219946), Int64.From(0), "1008"},
+				        {#date(2026, 11, 24), "Sample", "Highlights", Int64.From(70), Int64.From(41509980635), Int64.From(0), "1008"},
+				        {#date(2026, 11, 24), "Sample", "Slo-Mo", Int64.From(284), Int64.From(168295899747), Int64.From(0), "1008"},
+				        {#date(2026, 11, 25), "Sample", "National Melts", Int64.From(82), Int64.From(46724560014), Int64.From(0), "1008"},
+				        {#date(2026, 11, 25), "Sample", "Local Melts", Int64.From(27), Int64.From(15509412778), Int64.From(0), "1008"},
+				        {#date(2026, 11, 25), "Sample", "Highlights", Int64.From(63), Int64.From(36123189255), Int64.From(0), "1008"},
+				        {#date(2026, 11, 25), "Sample", "Slo-Mo", Int64.From(258), Int64.From(146455973825), Int64.From(0), "1008"},
+				        {#date(2026, 11, 26), "Sample", "National Melts", Int64.From(98), Int64.From(55331715806), Int64.From(0), "1008"},
+				        {#date(2026, 11, 26), "Sample", "Local Melts", Int64.From(33), Int64.From(18366409868), Int64.From(0), "1008"},
+				        {#date(2026, 11, 26), "Sample", "Highlights", Int64.From(76), Int64.From(42777460959), Int64.From(0), "1008"},
+				        {#date(2026, 11, 26), "Sample", "Slo-Mo", Int64.From(308), Int64.From(173434705847), Int64.From(0), "1008"},
+				        {#date(2026, 11, 27), "Sample", "National Melts", Int64.From(61), Int64.From(37297675099), Int64.From(0), "1008"},
+				        {#date(2026, 11, 27), "Sample", "Local Melts", Int64.From(20), Int64.From(12380320726), Int64.From(0), "1008"},
+				        {#date(2026, 11, 27), "Sample", "Highlights", Int64.From(47), Int64.From(28835177387), Int64.From(0), "1008"},
+				        {#date(2026, 11, 27), "Sample", "Slo-Mo", Int64.From(192), Int64.From(116907838756), Int64.From(0), "1008"}
+				    },
+				    Rows = List.Combine({List.Combine(List.Transform(Days, (d) =>
+				        let
+				            gameNo = List.First(List.Select(GamesByDay, each _{0} = d)){1}
+				        in
+				        List.Combine(List.Transform(Users, (u) =>
+				                List.Transform(Types, (t) => {d, u{1}, t, Int64.From(u{2}), Int64.From(u{3}), Int64.From(u{0}), gameNo})
+				        ))
+				    )), DemoRows}),
+				    Source = #table(
+				        type table [
+				            DownloadDate = date,
+				            UserName = text,
+				            GameType = text,
+				            FileCount = Int64.Type,
+				            Bytes = Int64.Type,
+				            UserId = Int64.Type,
+				            GameNo = text
+				        ],
+				        Rows
+				    )
+				in
+				    Source

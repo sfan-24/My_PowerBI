@@ -1,0 +1,126 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 619.51431270606361,
+            "y": 155.43418006839323
+          },
+          "nodeIndex": "Dates",
+          "nodeLineageTag": "79d43aea-993d-40ea-ad78-5384237aab3e",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 753.73115394291278,
+            "y": 408.6288614857304
+          },
+          "nodeIndex": "Downloads",
+          "nodeLineageTag": "da1d9bc5-ba0d-4530-8e8c-604c14bd6365",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 335.06698896939645,
+            "y": 63.18542213426764
+          },
+          "nodeIndex": "Games",
+          "nodeLineageTag": "3c7ab78e-176a-4c8e-bc2a-bdd8b7090bab",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 252.93288360335691
+          },
+          "nodeIndex": "Ingest",
+          "nodeLineageTag": "e9fd04cb-2ef5-490d-a58e-f40068183cea",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 903.69906107757129,
+            "y": -50
+          },
+          "nodeIndex": "Logins",
+          "nodeLineageTag": "b18e6c94-2de2-499f-b48d-e7f5345feec6",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1137.6990610775713,
+            "y": 315.31443074286517
+          },
+          "nodeIndex": "Period",
+          "nodeLineageTag": "4ae7f6f3-b045-4a83-b757-7bc6d0737da4",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1371.6990610775713,
+            "y": 315.31443074286517
+          },
+          "nodeIndex": "AppUsers",
+          "nodeLineageTag": "a1b2c3d4-e5f6-4789-a012-3456789abcde",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1655.6990610775713,
+            "y": 315.31443074286517
+          },
+          "nodeIndex": "SeasonPick",
+          "nodeLineageTag": "8c1e4a20-6b7d-4e3a-9f12-0a5b6c7d8e91",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

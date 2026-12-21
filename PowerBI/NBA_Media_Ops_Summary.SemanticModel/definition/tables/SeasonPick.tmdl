@@ -1,0 +1,34 @@
+table SeasonPick
+	lineageTag: 8c1e4a20-6b7d-4e3a-9f12-0a5b6c7d8e91
+
+	column Season
+		dataType: string
+		isKey
+		lineageTag: 2f4a6c80-91b2-4d55-8e30-11c2d3e4f506
+		summarizeBy: none
+		sourceColumn: Season
+		sortByColumn: Sort
+
+	column Sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7a8b9c01-2345-4678-9abc-def012345678
+		summarizeBy: none
+		sourceColumn: Sort
+
+	partition SeasonPick = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [Season = text, Sort = Int64.Type],
+				        {
+				            {"All", 0},
+				            {"2025-26", 202510},
+				            {"2026-27", 202610}
+				        }
+				    )
+				in
+				    Source
+

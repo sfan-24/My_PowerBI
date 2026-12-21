@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "NBA_Media_Ops_Summary"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "e3600b84-4430-4bbf-b484-a16814aae82d"
+  }
+}

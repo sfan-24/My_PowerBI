@@ -1,0 +1,78 @@
+table IngestAxis
+	lineageTag: a1c2d3e4-5f60-4711-8a22-b3c4d5e6f708
+
+	column Label
+		dataType: string
+		lineageTag: b2d3e4f5-6071-4822-9b33-c4d5e6f70819
+		summarizeBy: none
+		sourceColumn: Label
+		sortByColumn: Sort
+
+	column Sort
+		isHidden
+		dataType: int64
+		formatString: 0
+		lineageTag: c3e4f506-7182-4933-ac44-d5e6f708192a
+		summarizeBy: none
+		sourceColumn: Sort
+
+	column Grain
+		dataType: string
+		lineageTag: d4f50617-8293-4a44-bd55-e6f708192a3b
+		summarizeBy: none
+		sourceColumn: Grain
+		sortByColumn: GrainSort
+
+	column GrainSort
+		isHidden
+		dataType: int64
+		formatString: 0
+		lineageTag: e5061728-93a4-4b55-ce66-f708192a3b4c
+		summarizeBy: none
+		sourceColumn: GrainSort
+
+	column Anchor
+		isHidden
+		dataType: dateTime
+		formatString: m/d/yyyy
+		lineageTag: f6172839-a4b5-4c66-df77-08192a3b4c5d
+		summarizeBy: none
+		sourceColumn: Anchor
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition IngestAxis = m
+		mode: import
+		source =
+				let
+				    DayList = List.Dates(#date(2025, 10, 1), Duration.Days(#date(2026, 12, 31) - #date(2025, 10, 1)) + 1, #duration(1, 0, 0, 0)),
+				    MonthNames = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"},
+				    DayRows = List.Transform(DayList, (d) =>
+				        {
+				            Text.From(Date.Day(d)) & " " & MonthNames{Date.Month(d) - 1} & " '" & Text.End(Text.From(Date.Year(d)), 2),
+				            Int64.From(Date.Year(d) * 10000 + Date.Month(d) * 100 + Date.Day(d)),
+				            "Day",
+				            d,
+				            Int64.From(0)
+				        }
+				    ),
+				    MonthStarts = List.Distinct(List.Transform(DayList, each Date.StartOfMonth(_))),
+				    MonthRows = List.Transform(MonthStarts, (m) =>
+				        {
+				            MonthNames{Date.Month(m) - 1} & " '" & Text.End(Text.From(Date.Year(m)), 2),
+				            Int64.From(Date.Year(m) * 100 + Date.Month(m)),
+				            "Month",
+				            m,
+				            Int64.From(1)
+				        }
+				    ),
+				    SeasonRows = {
+				        {"2025-26", Int64.From(202510), "Season", #date(2025, 10, 1), Int64.From(2)},
+				        {"2026-27", Int64.From(202610), "Season", #date(2026, 10, 1), Int64.From(2)}
+				    },
+				    Source = #table(
+				        type table [Label = text, Sort = Int64.Type, Grain = text, Anchor = date, GrainSort = Int64.Type],
+				        List.Combine({DayRows, MonthRows, SeasonRows})
+				    )
+				in
+				    Source

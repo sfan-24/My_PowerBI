@@ -1,0 +1,11 @@
+{
+  "version": "1.0",
+  "artifacts": [
+    {
+      "report": {
+        "path": "NBA_Media_Ops_Summary.Report"
+      }
+    }
+  ],
+  "settings": {}
+}

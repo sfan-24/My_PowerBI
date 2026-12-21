@@ -1,0 +1,52 @@
+table AppUsers
+	lineageTag: a1b2c3d4-e5f6-4789-a012-3456789abcde
+
+	column UserId
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: b2c3d4e5-f6a7-4890-b123-456789abcdef
+		summarizeBy: none
+		sourceColumn: UserId
+
+	column UserName
+		dataType: string
+		lineageTag: c3d4e5f6-a7b8-4901-c234-56789abcdef0
+		summarizeBy: none
+		sourceColumn: UserName
+		sortByColumn: UserId
+
+	partition AppUsers = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [UserId = Int64.Type, UserName = text],
+				        {
+				            {1, "Zane Patel"},
+				            {2, "Aaron Young"},
+				            {3, "Carlos Jackson"},
+				            {4, "Wendy Anderson"},
+				            {5, "Lena Kim"},
+				            {6, "Uma Mehta"},
+				            {7, "Fatima Chen"},
+				            {8, "Divya Owens"},
+				            {9, "Yara Kim"},
+				            {10, "Tyrone Harris"},
+				            {11, "Priya Shah"},
+				            {12, "Noah Bennett"},
+				            {13, "Sofia Alvarez"},
+				            {14, "Ethan Brooks"},
+				            {15, "Maya Rahman"},
+				            {16, "Liam Carter"},
+				            {17, "Nora Singh"},
+				            {18, "Owen Brooks"},
+				            {19, "Hana Sato"},
+				            {20, "Caleb Nguyen"},
+				            {21, "Iris Cole"},
+				            {22, "Jonah Reed"}
+				        }
+				    )
+				in
+				    Source

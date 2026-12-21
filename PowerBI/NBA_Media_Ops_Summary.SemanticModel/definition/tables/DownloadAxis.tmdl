@@ -1,0 +1,91 @@
+table DownloadAxis
+	lineageTag: c3a91e44-7b20-4d55-8e16-2f0a9c6d4b18
+
+	column Label
+		dataType: string
+		lineageTag: d4b02f55-8c31-4e66-9f27-3a1b0d7e5c29
+		summarizeBy: none
+		sourceColumn: Label
+		sortByColumn: Sort
+
+	column Sort
+		isHidden
+		dataType: int64
+		formatString: 0
+		lineageTag: e5c13066-9d42-4f77-a038-4b2c1e8f6d3a
+		summarizeBy: none
+		sourceColumn: Sort
+
+	column Grain
+		dataType: string
+		lineageTag: f6d24177-ae53-4088-b149-5c3d2f907e4b
+		summarizeBy: none
+		sourceColumn: Grain
+		sortByColumn: GrainSort
+
+	column GrainSort
+		isHidden
+		dataType: int64
+		formatString: 0
+		lineageTag: a7e35288-bf64-4199-c25a-6d4e3a018f5c
+		summarizeBy: none
+		sourceColumn: GrainSort
+
+	column Anchor
+		isHidden
+		dataType: dateTime
+		formatString: m/d/yyyy
+		lineageTag: b8f46399-c075-42aa-d36b-7e5f4b129a6d
+		summarizeBy: none
+		sourceColumn: Anchor
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MonthKey
+		isHidden
+		dataType: string
+		lineageTag: c9a574aa-d186-453c-e47c-8f6a5c23ab7e
+		summarizeBy: none
+		sourceColumn: MonthKey
+
+	partition DownloadAxis = m
+		mode: import
+		source =
+				let
+				    MonthStarts = {
+				        #date(2025, 10, 1), #date(2025, 11, 1), #date(2025, 12, 1),
+				        #date(2026, 1, 1), #date(2026, 2, 1), #date(2026, 3, 1),
+				        #date(2026, 10, 1), #date(2026, 11, 1), #date(2026, 12, 1)
+				    },
+				    DayList = {
+				        #date(2025, 10, 22), #date(2025, 11, 8),
+				        #date(2025, 11, 23), #date(2025, 11, 24), #date(2025, 11, 25), #date(2025, 11, 26), #date(2025, 11, 27),
+				        #date(2025, 12, 15),
+				        #date(2026, 1, 18), #date(2026, 2, 12), #date(2026, 3, 4),
+				        #date(2026, 10, 20), #date(2026, 10, 28), #date(2026, 11, 11), #date(2026, 12, 2)
+				    },
+				    DayRows = List.Transform(DayList, (d) =>
+				        let
+				            yy = Text.End(Text.From(Date.Year(d)), 2),
+				            monthKey = Date.ToText(d, "MMM") & " '" & yy,
+				            label = Date.ToText(d, "d MMM")
+				        in
+				            {label, Int64.From(Date.Year(d) * 10000 + Date.Month(d) * 100 + Date.Day(d)), "Day", d, monthKey, Int64.From(0)}
+				    ),
+				    MonthRows = List.Transform(MonthStarts, (m) =>
+				        let
+				            yy = Text.End(Text.From(Date.Year(m)), 2),
+				            monthKey = Date.ToText(m, "MMM") & " '" & yy
+				        in
+				            {monthKey, Int64.From(Date.Year(m) * 100 + Date.Month(m)), "Month", m, monthKey, Int64.From(1)}
+				    ),
+				    YearRows = {
+				        {"2025", Int64.From(2025), "Year", #date(2025, 1, 1), "2025", Int64.From(2)},
+				        {"2026", Int64.From(2026), "Year", #date(2026, 1, 1), "2026", Int64.From(2)}
+				    },
+				    Source = #table(
+				        type table [Label = text, Sort = Int64.Type, Grain = text, Anchor = date, MonthKey = text, GrainSort = Int64.Type],
+				        List.Combine({DayRows, MonthRows, YearRows})
+				    )
+				in
+				    Source

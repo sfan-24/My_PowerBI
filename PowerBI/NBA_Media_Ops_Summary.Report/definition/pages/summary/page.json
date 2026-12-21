@@ -1,0 +1,1090 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "summary",
+  "displayName": "Summary",
+  "displayOption": "FitToWidth",
+  "height": 2024,
+  "width": 1600,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#0C0D10'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0L"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#0C0D10'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0L"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "slicer_season",
+      "target": "card_last_night",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_season",
+      "target": "card_last_week",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_season",
+      "target": "card_total",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_date",
+      "target": "card_last_night",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_date",
+      "target": "card_last_week",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_date",
+      "target": "card_total",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_month",
+      "target": "card_last_night",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_month",
+      "target": "card_last_week",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_month",
+      "target": "card_total",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_period",
+      "target": "card_last_night",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_period",
+      "target": "card_last_week",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_period",
+      "target": "card_total",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_season",
+      "target": "rowv_w0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_season",
+      "target": "rowv_w1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_season",
+      "target": "rowv_w2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_season",
+      "target": "rowv_w3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_date",
+      "target": "rowv_w0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_date",
+      "target": "rowv_w1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_date",
+      "target": "rowv_w2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_date",
+      "target": "rowv_w3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_month",
+      "target": "rowv_w0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_month",
+      "target": "rowv_w1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_month",
+      "target": "rowv_w2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_month",
+      "target": "rowv_w3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_period",
+      "target": "rowv_w0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_period",
+      "target": "rowv_w1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_period",
+      "target": "rowv_w2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_period",
+      "target": "rowv_w3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_d_avg",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_d_each",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_d_files",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_d_gb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_d_peak",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_d_users",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_k_arch",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_k_avg",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_k_busy",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_k_files",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_k_games",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_k_melts",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_k_proxy",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_k_size",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_u_act",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_u_dau",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_u_logins",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_u_off",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_u_reg",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "accent_u_today",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "badge",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "btn_csv",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "btn_reset",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "card_arrival_sub",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "card_dl_center",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "card_donut_total",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "card_filters",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "card_last_night",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "card_last_week",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "card_refreshed",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "card_total",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "chart_dl_type",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "chart_game",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "chart_hour",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "chart_partner",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "d_avg",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "d_each",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "d_files",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "d_gb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "d_peak",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "d_users",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "date_n",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "date_t",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "date_w",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "detail_n",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "detail_t",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "detail_w",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "hdr",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "hint_partner",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "hint_team",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "hint_type",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "k_arch",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "k_avg",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "k_busy",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "k_files",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "k_games",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "k_melts",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "k_proxy",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "k_size",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "lbl_dl_click",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "lbl_dl_downloaded",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "lbl_dl_foot",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "lbl_dl_gb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "lbl_donut_melts",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "lbl_game_sub",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "lbl_h_n",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "lbl_h_t",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "lbl_h_w",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "lbl_partner_sub",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "lbl_period",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "lbl_trend_sub",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "logo_brahma",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "logo_nba",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "melts_n",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "melts_t",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "melts_w",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "page_nav",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "page_nav_top",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "panel_n",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "panel_t",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "panel_w",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "period_range",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowl_n0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowl_n1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowl_n2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowl_n3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowl_t0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowl_t1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowl_t2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowl_t3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowl_w0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowl_w1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowl_w2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowl_w3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowv_n0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowv_n1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowv_n2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowv_n3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowv_t0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowv_t1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowv_t2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowv_t3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowv_w0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowv_w1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowv_w2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rowv_w3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rule_n0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rule_n1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rule_n2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rule_n3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rule_t0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rule_t1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rule_t2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rule_t3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rule_w0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rule_w1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rule_w2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "rule_w3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "sec_dl",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "sec_ing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "sec_us",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "side",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "slicer_date",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "slicer_gametype",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "slicer_month",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "slicer_partner",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "slicer_period",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "slicer_season",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "slicer_team",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_d_avg",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_d_each",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_d_files",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_d_gb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_d_peak",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_d_users",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_k_arch",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_k_avg",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_k_busy",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_k_files",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_k_games",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_k_melts",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_k_proxy",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_k_size",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_u_act",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_u_dau",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_u_logins",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_u_off",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_u_reg",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "subline_u_today",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "tabbar",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "table_downloaders",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "txt_badge",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "txt_brand",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "txt_crumb",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "txt_csv",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "txt_filters",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "txt_reset",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "txt_title",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "u_act",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "u_dau",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "u_logins",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "u_off",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "u_reg",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "u_today",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "panel_dl_type",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "lbl_dl_title",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "dot_dl_nat",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "dot_dl_loc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "dot_dl_hi",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "dot_dl_slo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "lbl_dl_nat",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "lbl_dl_loc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "lbl_dl_hi",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "lbl_dl_slo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "val_dl_nat",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "val_dl_loc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "val_dl_hi",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slicer_tgrain",
+      "target": "val_dl_slo",
+      "type": "NoFilter"
+    }
+  ]
+}

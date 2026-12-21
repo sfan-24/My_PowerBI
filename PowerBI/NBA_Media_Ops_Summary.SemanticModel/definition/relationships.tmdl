@@ -1,0 +1,57 @@
+relationship ChartAxisDateAxis
+	fromColumn: ChartAxisDate.Sort
+	toColumn: ChartAxis.Sort
+
+relationship ChartAxisDateDates
+	crossFilteringBehavior: bothDirections
+	fromColumn: ChartAxisDate.BridgeDate
+	toColumn: Dates.Date
+
+relationship IngestGames
+	fromColumn: Ingest.GameNo
+	toColumn: Games.GameNo
+
+relationship IngestDates
+	fromColumn: Ingest.FileDate
+	toColumn: Dates.Date
+
+relationship DownloadsDates
+	fromColumn: Downloads.DownloadDate
+	toColumn: Dates.Date
+
+relationship LoginsDates
+	fromColumn: Logins.LoginDate
+	toColumn: Dates.Date
+
+relationship LoginsAppUsers
+	fromColumn: Logins.UserId
+	toColumn: AppUsers.UserId
+
+relationship DownloadsAppUsers
+	fromColumn: Downloads.UserId
+	toColumn: AppUsers.UserId
+
+relationship DownloadsGames
+	fromColumn: Downloads.GameNo
+	toColumn: Games.GameNo
+
+relationship 25401bb1-631f-4be8-a4fc-5c3cb0d4bdda
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Dates.Date
+	toColumn: LocalDateTable_9308c308-d1fb-4e0d-9c22-919659ce1258.Date
+
+relationship d5305713-3499-4004-8d33-c9fe1c7eaadf
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Games.GameDate
+	toColumn: LocalDateTable_6eb0fa9e-044c-447f-9ea4-4326ee8e740b.Date
+
+relationship 01d70ae7-94d3-484b-bf0d-c5d7ea9b7f5d
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Ingest.FirstOn
+	toColumn: LocalDateTable_fc982647-f51c-4d95-ae6a-9a2fca3f57e5.Date
+
+relationship c2642705-d37b-4151-8dea-9d394d18c6a7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Ingest.LastOn
+	toColumn: LocalDateTable_a8c36188-82c1-40e4-9c67-47f5a333f255.Date
+

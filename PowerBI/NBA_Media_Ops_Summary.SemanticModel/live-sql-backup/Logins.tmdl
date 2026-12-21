@@ -1,0 +1,44 @@
+table Logins
+
+	measure 'Active days' = DISTINCTCOUNT ( Logins[LoginDate] )
+		formatString: #,0
+
+	column LoginDate
+		dataType: dateTime
+		formatString: m/d/yyyy
+		summarizeBy: none
+		sourceColumn: LoginDate
+
+	column Weekday
+		dataType: string
+		summarizeBy: none
+		sortByColumn: WeekdaySort
+		sourceColumn: Weekday
+
+	column WeekdaySort
+		dataType: int64
+		formatString: 0
+		isHidden
+		summarizeBy: none
+		sourceColumn: WeekdaySort
+
+	column UserId
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: UserId
+
+	column LoginCount
+		dataType: int64
+		formatString: #,0
+		summarizeBy: sum
+		sourceColumn: LoginCount
+		isHidden
+
+	partition Logins = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(UATServer, UATDatabase, [Query="SELECT CAST(LoggedInOn AS date) AS LoginDate, DATENAME(weekday, CAST(LoggedInOn AS date)) AS Weekday, CASE DATENAME(weekday, CAST(LoggedInOn AS date)) WHEN 'Monday' THEN 1 WHEN 'Tuesday' THEN 2 WHEN 'Wednesday' THEN 3 WHEN 'Thursday' THEN 4 WHEN 'Friday' THEN 5 WHEN 'Saturday' THEN 6 ELSE 7 END AS WeekdaySort, UserId, COUNT(*) AS LoginCount FROM clear.UserLoginHistory WHERE LoggedInOn IS NOT NULL GROUP BY CAST(LoggedInOn AS date), DATENAME(weekday, CAST(LoggedInOn AS date)), UserId"])
+				in
+					Source

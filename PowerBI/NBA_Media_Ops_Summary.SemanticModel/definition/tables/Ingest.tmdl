@@ -1,0 +1,2983 @@
+table Ingest
+	lineageTag: 945c2a0c-6a6f-4e04-ae9f-b34319685c83
+
+	measure Files = ```
+				VAR season =
+					SELECTEDVALUE ( SeasonPick[Season], "All" )
+				RETURN
+					IF (
+						season = "All" || ISBLANK ( season ),
+						SUM ( Ingest[FileCount] ),
+						CALCULATE ( SUM ( Ingest[FileCount] ), Dates[Season] = season )
+					)
+			```
+		formatString: #,0
+		lineageTag: f5805a2d-44a1-4944-bb8f-eafc7e9c3037
+
+	measure 'Files last night' = ```
+				VAR d =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				RETURN
+					CALCULATE ( [Files], REMOVEFILTERS ( Dates ), Ingest[FileDate] = d )
+			```
+		formatString: #,0
+		lineageTag: 0e8f6e60-0e66-4553-8f75-ca68cec1088e
+
+	measure 'Files last week' = ```
+				VAR endD =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR days =
+					{ endD, endD - 1, endD - 2, endD - 3, endD - 4, endD - 5, endD - 6 }
+				RETURN
+					CALCULATE (
+						SUM ( Ingest[FileCount] ),
+						REMOVEFILTERS ( Dates ),
+						Ingest[FileDate] IN days
+					)
+			```
+		formatString: #,0
+		lineageTag: 8d65a15c-f854-4bd6-a0c8-8d08cb3c23af
+
+	measure 'Files prior week' = ```
+				VAR endD =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR days =
+					{ endD - 7, endD - 8, endD - 9, endD - 10, endD - 11, endD - 12, endD - 13 }
+				RETURN
+					CALCULATE (
+						SUM ( Ingest[FileCount] ),
+						REMOVEFILTERS ( Dates ),
+						Ingest[FileDate] IN days
+					)
+			```
+		formatString: #,0
+		isHidden
+		lineageTag: 6e09f883-3e57-4357-8be0-fd42080018a4
+
+	measure 'Files total' = CALCULATE ( [Files], REMOVEFILTERS ( Dates ) )
+		formatString: #,0
+		lineageTag: bc90d638-4132-4013-b52e-2fa0f60dacff
+
+	measure 'Latest season name' = ```
+				VAR d =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR y =
+					YEAR ( d )
+				RETURN
+					IF (
+						ISBLANK ( d ),
+						BLANK (),
+						IF (
+							MONTH ( d ) >= 10,
+							FORMAT ( y, "0" ) & "-" & FORMAT ( MOD ( y + 1, 100 ), "00" ),
+							FORMAT ( y - 1, "0" ) & "-" & FORMAT ( MOD ( y, 100 ), "00" )
+						)
+					)
+			```
+		isHidden
+		lineageTag: c4e8a1b2-3333-4ccc-8ddd-000000000091
+
+	measure 'Season melts' = ```
+				VAR d =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR startYear =
+					IF ( MONTH ( d ) >= 10, YEAR ( d ), YEAR ( d ) - 1 )
+				VAR seasonStart =
+					DATE ( startYear, 10, 1 )
+				VAR seasonEnd =
+					DATE ( startYear + 1, 9, 30 )
+				RETURN
+					CALCULATE (
+						SUM ( Ingest[FileCount] ),
+						REMOVEFILTERS ( Dates ),
+						Ingest[FileDate] >= seasonStart,
+						Ingest[FileDate] < seasonEnd + 1
+					)
+			```
+		formatString: #,0
+		lineageTag: c4e8a1b2-3333-4ccc-8ddd-000000000092
+
+	measure 'Season game days' = ```
+				VAR d =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR startYear =
+					IF ( MONTH ( d ) >= 10, YEAR ( d ), YEAR ( d ) - 1 )
+				VAR seasonStart =
+					DATE ( startYear, 10, 1 )
+				VAR seasonEnd =
+					DATE ( startYear + 1, 9, 30 )
+				RETURN
+					CALCULATE (
+						DISTINCTCOUNT ( Ingest[FileDate] ),
+						REMOVEFILTERS ( Dates ),
+						Ingest[FileDate] >= seasonStart,
+						Ingest[FileDate] < seasonEnd + 1
+					)
+			```
+		formatString: #,0
+		lineageTag: c4e8a1b2-3333-4ccc-8ddd-000000000093
+
+	measure 'Season avg melts' = ```
+				VAR d =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR startYear =
+					IF ( MONTH ( d ) >= 10, YEAR ( d ), YEAR ( d ) - 1 )
+				VAR seasonStart =
+					DATE ( startYear, 10, 1 )
+				VAR seasonEnd =
+					DATE ( startYear + 1, 9, 30 )
+				VAR files =
+					CALCULATE (
+						SUM ( Ingest[FileCount] ),
+						REMOVEFILTERS ( Dates ),
+						Ingest[FileDate] >= seasonStart,
+						Ingest[FileDate] < seasonEnd + 1
+					)
+				VAR games =
+					CALCULATE (
+						DISTINCTCOUNT ( Ingest[GameNo] ),
+						REMOVEFILTERS ( Dates ),
+						Ingest[FileDate] >= seasonStart,
+						Ingest[FileDate] < seasonEnd + 1
+					)
+				RETURN
+					DIVIDE ( files, games )
+			```
+		formatString: #,0
+		lineageTag: c4e8a1b2-3333-4ccc-8ddd-000000000094
+
+	measure 'Files on latest day' = ```
+				VAR dateOn =
+					ISFILTERED ( Dates[Date] ) || ISCROSSFILTERED ( Dates[Date] )
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR endRaw =
+					CALCULATE (
+						MAX ( Ingest[FileDate] ),
+						REMOVEFILTERS ( Dates ),
+						REMOVEFILTERS ( Games ),
+						REMOVEFILTERS ( Ingest[FileHour] ),
+						REMOVEFILTERS ( Ingest[HourLabel] )
+					)
+				VAR dayEnd =
+					IF ( ISBLANK ( endRaw ), BLANK (), DATE ( YEAR ( endRaw ), MONTH ( endRaw ), DAY ( endRaw ) ) )
+				VAR winStart =
+					SWITCH (
+						p,
+						"Last Night", dayEnd,
+						"This Week", dayEnd - 6,
+						"This Month", DATE ( YEAR ( dayEnd ), MONTH ( dayEnd ), 1 )
+					)
+				RETURN
+					IF (
+						dateOn || p = "Custom",
+						[Files],
+						IF (
+							p = "This Week" || p = "This Month",
+							CALCULATE (
+								[Files],
+								REMOVEFILTERS ( Dates ),
+								Ingest[FileDate] >= winStart,
+								Ingest[FileDate] < dayEnd + 1
+							),
+							CALCULATE ( [Files], REMOVEFILTERS ( Dates ), Ingest[FileDate] = endRaw )
+						)
+					)
+			```
+		formatString: #,0
+		lineageTag: 53472230-1e71-4f86-a179-373016145325
+
+	measure 'Season files' = ```
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR endD =
+					CALCULATE ( MAX ( Ingest[FileDate] ), ALLSELECTED ( Ingest[FileDate] ) )
+				VAR dayEnd =
+					IF ( ISBLANK ( endD ), BLANK (), DATE ( YEAR ( endD ), MONTH ( endD ), DAY ( endD ) ) )
+				VAR winStart =
+					SWITCH (
+						p,
+						"Last Night", dayEnd,
+						"This Week", dayEnd - 6,
+						"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+					)
+				VAR periodOn =
+					p = "Last Night" || p = "This Week" || p = "This Month"
+				RETURN
+					IF (
+						NOT periodOn || ISBLANK ( endD ),
+						SUM ( Ingest[FileCount] ),
+						CALCULATE (
+							SUM ( Ingest[FileCount] ),
+							Ingest[FileDate] >= winStart,
+							Ingest[FileDate] < dayEnd + 1
+						)
+					)
+			```
+		formatString: #,0
+		lineageTag: c3f8a0e1-5b47-4d2c-8e96-1a4b7c0d9e25
+
+	measure 'Games covered' = ```
+				VAR season =
+					SELECTEDVALUE ( SeasonPick[Season], "All" )
+				RETURN
+					IF (
+						season = "All" || ISBLANK ( season ),
+						DISTINCTCOUNT ( Ingest[GameNo] ),
+						CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ), Dates[Season] = season )
+					)
+			```
+		formatString: #,0
+		lineageTag: be878892-d833-47f3-bc37-7bb3c1b1956b
+
+	measure 'Games per day' = ```
+				VAR season =
+					SELECTEDVALUE ( SeasonPick[Season], "All" )
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR endD =
+					CALCULATE ( MAX ( Ingest[FileDate] ), ALLSELECTED ( Ingest[FileDate] ) )
+				VAR rowDay =
+					SELECTEDVALUE ( Ingest[FileDate] )
+				VAR rowDate =
+					INT ( rowDay )
+				VAR endDate =
+					INT ( endD )
+				VAR startM =
+					DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				VAR inWindow =
+					SWITCH (
+						TRUE (),
+						p = "Last Night", rowDate = endDate,
+						p = "This Week", rowDate >= endDate - 6 && rowDate <= endDate,
+						p = "This Month", NOT ISBLANK ( startM ) && rowDate >= INT ( startM ) && rowDate <= endDate,
+						TRUE ()
+					)
+				VAR n =
+					IF (
+						season = "All" || ISBLANK ( season ),
+						DISTINCTCOUNT ( Ingest[GameNo] ),
+						CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ), Dates[Season] = season )
+					)
+				RETURN
+					IF ( inWindow, n, BLANK () )
+			```
+		formatString: #,0
+		lineageTag: a7c3e1b2-4d58-4f0a-9e21-6b8d0c4f1a77
+
+	measure Melts = CALCULATE ( [Files], Ingest[GameType] IN { "National Melts", "Local Melts" } )
+		formatString: #,0
+		lineageTag: 51f49056-dd2e-439d-a0a8-574ccc444f9f
+
+	measure 'Avg files per game' = DIVIDE ( [Files], [Games covered] )
+		formatString: #,0.0
+		lineageTag: 450b0ca6-8965-4591-b255-c143987321f6
+
+	measure 'Vs prior week' =
+			VAR r =
+				DIVIDE ( [Files last week] - [Files prior week], [Files prior week] )
+			RETURN
+				IF ( ISBLANK ( r ), 0, r )
+		formatString: 0.0%
+		lineageTag: ad26b811-3d00-43e0-b1f4-715143db5576
+
+	measure 'Vs prior week text' =
+			VAR r = [Vs prior week]
+			RETURN
+				IF (
+					r > 0,
+					"▲ " & FORMAT ( r, "0%" ),
+					IF ( r < 0, "▼ " & FORMAT ( -r, "0%" ), "0%" )
+				)
+		lineageTag: c4e8a1b2-3333-4ccc-8ddd-000000000095
+
+	measure 'Files in period' = ```
+				VAR season =
+					SELECTEDVALUE ( SeasonPick[Season], "All" )
+				VAR seasonAll =
+					season = "All" || ISBLANK ( season )
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR endD =
+					CALCULATE (
+						MAX ( Ingest[FileDate] ),
+						REMOVEFILTERS ( Games ),
+						REMOVEFILTERS ( Ingest[GameType] ),
+						REMOVEFILTERS ( Ingest[FileHour] ),
+						REMOVEFILTERS ( Ingest[HourLabel] )
+					)
+				VAR startM =
+					DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				VAR blankDay =
+					DATE ( 1900, 1, 1 )
+				VAR weekDays =
+					{ endD, endD - 1, endD - 2, endD - 3, endD - 4, endD - 5, endD - 6 }
+				VAR monthDays =
+					{
+						IF ( endD >= startM, endD, blankDay ),
+						IF ( endD - 1 >= startM, endD - 1, blankDay ),
+						IF ( endD - 2 >= startM, endD - 2, blankDay ),
+						IF ( endD - 3 >= startM, endD - 3, blankDay ),
+						IF ( endD - 4 >= startM, endD - 4, blankDay ),
+						IF ( endD - 5 >= startM, endD - 5, blankDay ),
+						IF ( endD - 6 >= startM, endD - 6, blankDay ),
+						IF ( endD - 7 >= startM, endD - 7, blankDay ),
+						IF ( endD - 8 >= startM, endD - 8, blankDay ),
+						IF ( endD - 9 >= startM, endD - 9, blankDay ),
+						IF ( endD - 10 >= startM, endD - 10, blankDay ),
+						IF ( endD - 11 >= startM, endD - 11, blankDay ),
+						IF ( endD - 12 >= startM, endD - 12, blankDay ),
+						IF ( endD - 13 >= startM, endD - 13, blankDay ),
+						IF ( endD - 14 >= startM, endD - 14, blankDay ),
+						IF ( endD - 15 >= startM, endD - 15, blankDay ),
+						IF ( endD - 16 >= startM, endD - 16, blankDay ),
+						IF ( endD - 17 >= startM, endD - 17, blankDay ),
+						IF ( endD - 18 >= startM, endD - 18, blankDay ),
+						IF ( endD - 19 >= startM, endD - 19, blankDay ),
+						IF ( endD - 20 >= startM, endD - 20, blankDay ),
+						IF ( endD - 21 >= startM, endD - 21, blankDay ),
+						IF ( endD - 22 >= startM, endD - 22, blankDay ),
+						IF ( endD - 23 >= startM, endD - 23, blankDay ),
+						IF ( endD - 24 >= startM, endD - 24, blankDay ),
+						IF ( endD - 25 >= startM, endD - 25, blankDay ),
+						IF ( endD - 26 >= startM, endD - 26, blankDay ),
+						IF ( endD - 27 >= startM, endD - 27, blankDay ),
+						IF ( endD - 28 >= startM, endD - 28, blankDay ),
+						IF ( endD - 29 >= startM, endD - 29, blankDay ),
+						IF ( endD - 30 >= startM, endD - 30, blankDay )
+					}
+				VAR plain =
+					IF (
+						seasonAll,
+						SUM ( Ingest[FileCount] ),
+						CALCULATE ( SUM ( Ingest[FileCount] ), Dates[Season] = season )
+					)
+				RETURN
+					IF (
+						p = "Everything" || p = "Custom" || ISBLANK ( p ) || ISBLANK ( endD ),
+						plain,
+						SWITCH (
+							p,
+							"Last Night",
+								IF (
+									seasonAll,
+									CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = endD ),
+									CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Ingest[FileDate] = endD )
+								),
+							"This Week",
+								IF (
+									seasonAll,
+									CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] IN weekDays ),
+									CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Ingest[FileDate] IN weekDays )
+								),
+							"This Month",
+								IF (
+									seasonAll,
+									CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] IN monthDays ),
+									CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Ingest[FileDate] IN monthDays )
+								),
+							plain
+						)
+					)
+			```
+		formatString: #,0
+		lineageTag: 9f306d0b-f936-45ca-9363-0c8f04669a84
+
+	measure 'Files 7 day avg' = ```
+				VAR d = MAX ( Ingest[FileDate] )
+				RETURN
+					IF (
+						ISBLANK ( d ),
+						BLANK (),
+						CALCULATE (
+							DIVIDE ( [Files], 7 ),
+							ALL ( Ingest[FileDate] ),
+							Ingest[FileDate] > d - 7,
+							Ingest[FileDate] <= d
+						)
+					)
+			```
+		formatString: #,0.0
+		lineageTag: be249399-daea-44cf-bfc2-dd0c25c5054e
+
+	measure 'Trend files' = ```
+				VAR anchor = MAX ( ChartAxis[Anchor] )
+				VAR grain = SELECTEDVALUE ( ChartAxis[Grain], "Day" )
+				VAR sliceStart =
+					IF (
+						ISBLANK ( anchor ),
+						BLANK (),
+						IF (
+							grain = "Month",
+							DATE ( YEAR ( anchor ), MONTH ( anchor ), 1 ),
+							DATE ( YEAR ( anchor ), MONTH ( anchor ), DAY ( anchor ) )
+						)
+					)
+				VAR sliceEnd =
+					IF ( grain = "Month", EOMONTH ( sliceStart, 0 ), sliceStart )
+				VAR p = SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR endD =
+					CALCULATE (
+						MAX ( Ingest[FileDate] ),
+						REMOVEFILTERS ( ChartAxis ),
+						REMOVEFILTERS ( Dates )
+					)
+				VAR dayEnd =
+					IF ( ISBLANK ( endD ), BLANK (), DATE ( YEAR ( endD ), MONTH ( endD ), DAY ( endD ) ) )
+				VAR winStart =
+					SWITCH (
+						p,
+						"Last Night", dayEnd,
+						"This Week", dayEnd - 6,
+						"This Month", DATE ( YEAR ( dayEnd ), MONTH ( dayEnd ), 1 )
+					)
+				VAR inPeriod =
+					SWITCH (
+						TRUE (),
+						ISBLANK ( sliceStart ), FALSE (),
+						ISBLANK ( p ) || p = "Everything" || p = "Custom", TRUE (),
+						ISBLANK ( dayEnd ), FALSE (),
+						sliceEnd < winStart || sliceStart > dayEnd, FALSE (),
+						TRUE ()
+					)
+				RETURN
+					IF (
+						NOT inPeriod,
+						BLANK (),
+						IF (
+							p = "Custom",
+							CALCULATE (
+								SUM ( Ingest[FileCount] ),
+								Ingest[FileDate] >= sliceStart,
+								Ingest[FileDate] < sliceEnd + 1
+							),
+							CALCULATE (
+								SUM ( Ingest[FileCount] ),
+								REMOVEFILTERS ( Dates ),
+								Ingest[FileDate] >= sliceStart,
+								Ingest[FileDate] < sliceEnd + 1
+							)
+						)
+					)
+			```
+		formatString: #,0
+		lineageTag: c4e8a1b2-3333-4ccc-8ddd-0000000000a1
+
+	measure 'Trend line' = ```
+				VAR grain = SELECTEDVALUE ( ChartAxis[Grain], "Day" )
+				VAR anchor = MAX ( ChartAxis[Anchor] )
+				VAR dayEnd =
+					IF (
+						ISBLANK ( anchor ),
+						BLANK (),
+						DATE ( YEAR ( anchor ), MONTH ( anchor ), DAY ( anchor ) )
+					)
+				VAR p = SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR endD =
+					CALCULATE (
+						MAX ( Ingest[FileDate] ),
+						REMOVEFILTERS ( ChartAxis ),
+						REMOVEFILTERS ( Dates ),
+						ALL ( Games[Partner] )
+					)
+				VAR latest =
+					IF ( ISBLANK ( endD ), BLANK (), DATE ( YEAR ( endD ), MONTH ( endD ), DAY ( endD ) ) )
+				VAR winStart =
+					SWITCH (
+						p,
+						"Last Night", latest,
+						"This Week", latest - 6,
+						"This Month", DATE ( YEAR ( latest ), MONTH ( latest ), 1 )
+					)
+				VAR inPeriod =
+					ISBLANK ( p ) || p = "Everything" || p = "Custom" || ( NOT ISBLANK ( dayEnd ) && dayEnd >= winStart && dayEnd <= latest )
+				RETURN
+					IF (
+						grain <> "Day" || ISBLANK ( dayEnd ) || NOT inPeriod,
+						BLANK (),
+						IF (
+							p = "Custom",
+							CALCULATE (
+								DIVIDE ( SUM ( Ingest[FileCount] ), 7 ),
+								ALL ( Games[Partner] ),
+								Ingest[FileDate] >= dayEnd - 6,
+								Ingest[FileDate] < dayEnd + 1
+							),
+							CALCULATE (
+								DIVIDE ( SUM ( Ingest[FileCount] ), 7 ),
+								REMOVEFILTERS ( Dates ),
+								ALL ( Games[Partner] ),
+								Ingest[FileDate] >= dayEnd - 6,
+								Ingest[FileDate] < dayEnd + 1
+							)
+						)
+					)
+			```
+		formatString: #,0
+		lineageTag: c4e8a1b2-3333-4ccc-8ddd-0000000000a2
+
+	measure 'Games last night' = ```
+				VAR d =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				RETURN
+					CALCULATE (
+						DISTINCTCOUNT ( Ingest[GameNo] ),
+						REMOVEFILTERS ( Dates ),
+						Ingest[FileDate] = d
+					)
+			```
+		formatString: #,0
+		lineageTag: 5cd21855-b60d-45ab-8eb0-a0e4318aa9b9
+
+	measure 'Games last week' = ```
+				VAR endD =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR days =
+					{ endD, endD - 1, endD - 2, endD - 3, endD - 4, endD - 5, endD - 6 }
+				RETURN
+					CALCULATE (
+						DISTINCTCOUNT ( Ingest[GameNo] ),
+						REMOVEFILTERS ( Dates ),
+						Ingest[FileDate] IN days
+					)
+			```
+		formatString: #,0
+		lineageTag: 11bee6d1-1c67-4296-8fdf-71519728e71b
+
+	measure 'Melts per game last night' = DIVIDE ( [Files last night], [Games last night] )
+		formatString: #,0
+		lineageTag: 80f2b33f-1e29-45f2-b73a-50b86e54c0d1
+
+	measure 'Melts per game last week' = DIVIDE ( [Files last week], [Games last week] )
+		formatString: #,0
+		lineageTag: eaf15e3c-a5b5-4969-bc6c-a408361eeb6b
+
+	measure 'Daily average last week' = DIVIDE ( [Files last week], 7 )
+		formatString: #,0
+		lineageTag: 98440645-480a-430b-8779-05251851db5d
+
+	measure 'Game days' = ```
+				VAR season =
+					SELECTEDVALUE ( SeasonPick[Season], "All" )
+				RETURN
+					IF (
+						season = "All" || ISBLANK ( season ),
+						DISTINCTCOUNT ( Ingest[FileDate] ),
+						CALCULATE ( DISTINCTCOUNT ( Ingest[FileDate] ), Dates[Season] = season )
+					)
+			```
+		formatString: #,0
+		lineageTag: eb8880b8-48ab-40e1-8866-b6bfb7e3b4dc
+
+	measure 'Total size' = ```
+				VAR season =
+					SELECTEDVALUE ( SeasonPick[Season], "All" )
+				RETURN
+					IF (
+						season = "All" || ISBLANK ( season ),
+						DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ),
+						CALCULATE ( DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ), Dates[Season] = season )
+					)
+			```
+		formatString: 0.00 TB
+		lineageTag: f5166251-4bc0-45ba-a0ab-6d4887f31196
+
+	measure 'Month files' = ```
+				VAR season =
+					SELECTEDVALUE ( SeasonPick[Season], "All" )
+				VAR seasonAll =
+					season = "All" || ISBLANK ( season )
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR latest =
+					CALCULATE ( MAX ( Downloads[DownloadDate] ), REMOVEFILTERS ( Dates ), REMOVEFILTERS ( DownloadAxis ) )
+				VAR endD =
+					DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+				VAR winStart =
+					SWITCH ( p, "Last Night", endD, "This Week", endD - 6, "This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 ) )
+				VAR periodOn =
+					p = "Last Night" || p = "This Week" || p = "This Month"
+				VAR typeOn =
+					ISFILTERED ( Downloads[GameType] )
+				VAR dtypes =
+					VALUES ( Downloads[GameType] )
+				RETURN
+					IF (
+						periodOn,
+						IF (
+							seasonAll,
+							CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates[Date] ), Ingest[FileDate] >= winStart, Ingest[FileDate] <= endD, KEEPFILTERS ( TREATAS ( dtypes, Ingest[GameType] ) ) ),
+							CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates[Date] ), Dates[Season] = season, Ingest[FileDate] >= winStart, Ingest[FileDate] <= endD, KEEPFILTERS ( TREATAS ( dtypes, Ingest[GameType] ) ) )
+						),
+						IF (
+							p = "Everything",
+							IF (
+								seasonAll,
+								CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates[Date] ), KEEPFILTERS ( TREATAS ( dtypes, Ingest[GameType] ) ) ),
+								CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates[Date] ), Dates[Season] = season, KEEPFILTERS ( TREATAS ( dtypes, Ingest[GameType] ) ) )
+							),
+							IF (
+								seasonAll,
+								CALCULATE ( SUM ( Ingest[FileCount] ), KEEPFILTERS ( TREATAS ( dtypes, Ingest[GameType] ) ) ),
+								CALCULATE ( SUM ( Ingest[FileCount] ), Dates[Season] = season, KEEPFILTERS ( TREATAS ( dtypes, Ingest[GameType] ) ) )
+							)
+						)
+					)
+			```
+		formatString: #,0
+
+	measure 'Month size' = ```
+				VAR season =
+					SELECTEDVALUE ( SeasonPick[Season], "All" )
+				VAR seasonAll =
+					season = "All" || ISBLANK ( season )
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR latest =
+					CALCULATE ( MAX ( Downloads[DownloadDate] ), REMOVEFILTERS ( Dates ), REMOVEFILTERS ( DownloadAxis ) )
+				VAR endD =
+					DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+				VAR winStart =
+					SWITCH ( p, "Last Night", endD, "This Week", endD - 6, "This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 ) )
+				VAR periodOn =
+					p = "Last Night" || p = "This Week" || p = "This Month"
+				VAR typeOn =
+					ISFILTERED ( Downloads[GameType] )
+				VAR dtypes =
+					VALUES ( Downloads[GameType] )
+				VAR bytes =
+					IF (
+						periodOn,
+						IF (
+							seasonAll,
+							CALCULATE ( SUM ( Ingest[Bytes] ), REMOVEFILTERS ( Dates[Date] ), Ingest[FileDate] >= winStart, Ingest[FileDate] <= endD, KEEPFILTERS ( TREATAS ( dtypes, Ingest[GameType] ) ) ),
+							CALCULATE ( SUM ( Ingest[Bytes] ), REMOVEFILTERS ( Dates[Date] ), Dates[Season] = season, Ingest[FileDate] >= winStart, Ingest[FileDate] <= endD, KEEPFILTERS ( TREATAS ( dtypes, Ingest[GameType] ) ) )
+						),
+						IF (
+							p = "Everything",
+							IF (
+								seasonAll,
+								CALCULATE ( SUM ( Ingest[Bytes] ), REMOVEFILTERS ( Dates[Date] ), KEEPFILTERS ( TREATAS ( dtypes, Ingest[GameType] ) ) ),
+								CALCULATE ( SUM ( Ingest[Bytes] ), REMOVEFILTERS ( Dates[Date] ), Dates[Season] = season, KEEPFILTERS ( TREATAS ( dtypes, Ingest[GameType] ) ) )
+							),
+							IF (
+								seasonAll,
+								CALCULATE ( SUM ( Ingest[Bytes] ), KEEPFILTERS ( TREATAS ( dtypes, Ingest[GameType] ) ) ),
+								CALCULATE ( SUM ( Ingest[Bytes] ), Dates[Season] = season, KEEPFILTERS ( TREATAS ( dtypes, Ingest[GameType] ) ) )
+							)
+						)
+					)
+				RETURN
+					DIVIDE ( bytes, 1024 * 1024 * 1024 * 1024 )
+			```
+		formatString: 0.00 TB
+
+	measure 'Total size all' = CALCULATE ( [Total size], REMOVEFILTERS ( Dates ) )
+		formatString: 0.00 TB
+		lineageTag: 1308eef8-0827-442e-b211-3e248ac0eda1
+
+	measure 'Busiest day' = ```
+				VAR DayTotals =
+					ADDCOLUMNS ( VALUES ( Ingest[FileDate] ), "@Files", CALCULATE ( [Files] ) )
+				VAR TopDay =
+					TOPN ( 1, FILTER ( DayTotals, NOT ISBLANK ( Ingest[FileDate] ) ), [@Files], DESC )
+				VAR d =
+					MAXX ( TopDay, Ingest[FileDate] )
+				VAR n =
+					MAXX ( TopDay, [@Files] )
+				RETURN
+					IF ( ISBLANK ( d ), BLANK (), FORMAT ( d, "dd mmm" ) & " (" & FORMAT ( n, "#,0" ) & ")" )
+			```
+		lineageTag: 6f3ffc7a-3716-4e64-8bdb-adbfea2dbb5a
+
+	measure 'Busiest day files' = ```
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR endRaw =
+					CALCULATE (
+						MAX ( Ingest[FileDate] ),
+						REMOVEFILTERS ( Dates ),
+						REMOVEFILTERS ( Games ),
+						REMOVEFILTERS ( Ingest[FileHour] )
+					)
+				VAR dayEnd =
+					IF ( ISBLANK ( endRaw ), BLANK (), DATE ( YEAR ( endRaw ), MONTH ( endRaw ), DAY ( endRaw ) ) )
+				VAR winStart =
+					SWITCH (
+						p,
+						"Last Night", dayEnd,
+						"This Week", dayEnd - 6,
+						"This Month", DATE ( YEAR ( dayEnd ), MONTH ( dayEnd ), 1 )
+					)
+				VAR periodOn =
+					p = "Last Night" || p = "This Week" || p = "This Month"
+				RETURN
+					IF (
+						periodOn,
+						MAXX (
+							TOPN (
+								1,
+								ADDCOLUMNS (
+									FILTER (
+										ALL ( Ingest[FileDate] ),
+										Ingest[FileDate] >= winStart
+											&& Ingest[FileDate] < dayEnd + 1
+									),
+									"@Files", CALCULATE ( [Files] )
+								),
+								[@Files], DESC
+							),
+							[@Files]
+						),
+						MAXX (
+							TOPN (
+								1,
+								ADDCOLUMNS (
+									VALUES ( Ingest[FileDate] ),
+									"@Files", CALCULATE ( [Files] )
+								),
+								[@Files], DESC
+							),
+							[@Files]
+						)
+					)
+			```
+		formatString: #,0
+		lineageTag: 67d52247-e88d-4b55-9982-65fb1b81550a
+
+	measure 'Busiest day last week' = ```
+				VAR endD =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR n0 =
+					CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = endD )
+				VAR n1 =
+					CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = endD - 1 )
+				VAR n2 =
+					CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = endD - 2 )
+				VAR n3 =
+					CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = endD - 3 )
+				VAR n4 =
+					CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = endD - 4 )
+				VAR n5 =
+					CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = endD - 5 )
+				VAR n6 =
+					CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = endD - 6 )
+				VAR v0 = IF ( ISBLANK ( n0 ), 0, n0 )
+				VAR v1 = IF ( ISBLANK ( n1 ), 0, n1 )
+				VAR v2 = IF ( ISBLANK ( n2 ), 0, n2 )
+				VAR v3 = IF ( ISBLANK ( n3 ), 0, n3 )
+				VAR v4 = IF ( ISBLANK ( n4 ), 0, n4 )
+				VAR v5 = IF ( ISBLANK ( n5 ), 0, n5 )
+				VAR v6 = IF ( ISBLANK ( n6 ), 0, n6 )
+				VAR best =
+					MAX ( v0, MAX ( v1, MAX ( v2, MAX ( v3, MAX ( v4, MAX ( v5, v6 ) ) ) ) ) )
+				VAR bestDate =
+					IF (
+						v0 = best, endD,
+						IF (
+							v1 = best, endD - 1,
+							IF (
+								v2 = best, endD - 2,
+								IF (
+									v3 = best, endD - 3,
+									IF (
+										v4 = best, endD - 4,
+										IF ( v5 = best, endD - 5, endD - 6 )
+									)
+								)
+							)
+						)
+					)
+				RETURN
+					IF (
+						ISBLANK ( endD ) || best = 0,
+						BLANK (),
+						FORMAT ( bestDate, "dd mmm" ) & " (" & FORMAT ( best, "#,0" ) & ")"
+					)
+			```
+		lineageTag: 892ef91e-d12e-4897-8a8a-adc6b8fccb78
+
+	measure 'Files subtitle' =
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR endD =
+				MAX ( Ingest[FileDate] )
+			VAR startD =
+				SWITCH (
+					p,
+					"Last Night", endD,
+					"This Week", endD - 6,
+					"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				)
+			VAR n =
+				IF (
+					p = "Last Night" || p = "This Week" || p = "This Month",
+					CALCULATE (
+						DISTINCTCOUNT ( Ingest[FileDate] ),
+						REMOVEFILTERS ( Dates ),
+						Ingest[FileDate] >= startD,
+						Ingest[FileDate] <= endD
+					),
+					[Game days]
+				)
+			RETURN
+				FORMAT ( n, "#,0" ) & " game days in scope"
+		lineageTag: e78ce472-49ad-415e-bab2-26833c734487
+
+	measure 'Size subtitle' = "avg " & FORMAT ( DIVIDE ( [Size in period value] * 1024, [Files in period] ), "0.0" ) & " GB / file"
+		lineageTag: b3294331-6783-45a7-a597-acb729d92ca1
+
+	measure 'Games subtitle' =
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR endD =
+				MAX ( Ingest[FileDate] )
+			VAR startD =
+				SWITCH (
+					p,
+					"Last Night", endD,
+					"This Week", endD - 6,
+					"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				)
+			VAR peak =
+				IF (
+					p = "Last Night" || p = "This Week" || p = "This Month",
+					CALCULATE (
+						MAXX ( VALUES ( Ingest[FileDate] ), CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ) ) ),
+						REMOVEFILTERS ( Dates ),
+						Ingest[FileDate] >= startD,
+						Ingest[FileDate] <= endD
+					),
+					MAXX ( VALUES ( Ingest[FileDate] ), CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ) ) )
+				)
+			RETURN
+				"peak " & FORMAT ( peak, "0" ) & IF ( peak = 1, " game in a day", " games in a day" )
+		lineageTag: 71316d43-c093-42de-aecd-98f5e885c67d
+
+	measure 'Melts subtitle' = FORMAT ( DIVIDE ( [Melts in period], [Files in period] ), "0%" ) & " of all files"
+		lineageTag: 5a245714-3101-4c87-a8b8-d4df2711340c
+
+	measure 'Avg subtitle' = "melts / game " & FORMAT ( DIVIDE ( [Melts in period], [Games in period] ), "#,0" )
+		lineageTag: 61af0d8e-48ba-4f62-8cec-fe6e79dbd007
+
+	measure 'Busiest subtitle' = ```
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR endRaw =
+					CALCULATE (
+						MAX ( Ingest[FileDate] ),
+						REMOVEFILTERS ( Dates ),
+						REMOVEFILTERS ( Games ),
+						REMOVEFILTERS ( Ingest[FileHour] )
+					)
+				VAR dayEnd =
+					IF ( ISBLANK ( endRaw ), BLANK (), DATE ( YEAR ( endRaw ), MONTH ( endRaw ), DAY ( endRaw ) ) )
+				VAR winStart =
+					SWITCH (
+						p,
+						"Last Night", dayEnd,
+						"This Week", dayEnd - 6,
+						"This Month", DATE ( YEAR ( dayEnd ), MONTH ( dayEnd ), 1 )
+					)
+				VAR periodOn =
+					p = "Last Night" || p = "This Week" || p = "This Month"
+				VAR d =
+					IF (
+						periodOn,
+						MAXX (
+							TOPN (
+								1,
+								ADDCOLUMNS (
+									FILTER (
+										ALL ( Ingest[FileDate] ),
+										Ingest[FileDate] >= winStart
+											&& Ingest[FileDate] < dayEnd + 1
+									),
+									"@Files", CALCULATE ( [Files] )
+								),
+								[@Files], DESC
+							),
+							Ingest[FileDate]
+						),
+						MAXX (
+							TOPN (
+								1,
+								ADDCOLUMNS (
+									VALUES ( Ingest[FileDate] ),
+									"@Files", CALCULATE ( [Files] )
+								),
+								[@Files], DESC
+							),
+							Ingest[FileDate]
+						)
+					)
+				RETURN
+					IF ( ISBLANK ( d ), "-", FORMAT ( d, "ddd dd mmm yyyy" ) )
+			```
+		lineageTag: 7b2cd5a9-ca15-4f06-8a2d-d906e30a8812
+
+	measure 'Arrival window' = ```
+				VAR d =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR a =
+					CALCULATE ( MIN ( Ingest[FirstOn] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = d )
+				VAR b =
+					CALCULATE ( MAX ( Ingest[LastOn] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = d )
+				VAR mins =
+					DATEDIFF ( a, b, MINUTE )
+				RETURN
+					IF ( ISBLANK ( a ) || ISBLANK ( b ), BLANK (), FORMAT ( INT ( mins / 60 ), "0" ) & "h " & FORMAT ( MOD ( mins, 60 ), "00" ) & "m" )
+			```
+		lineageTag: ce38e596-e844-4e7a-b544-f86cb4998260
+
+	measure 'Last night label' = ```
+				VAR d =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				RETURN
+					FORMAT ( d, "ddd" ) & " " & FORMAT ( d, "dd mmm" ) & " " & FORMAT ( YEAR ( d ), "0" )
+			```
+		lineageTag: 329ebe40-331e-4036-9e61-865952189d06
+
+	measure 'Last night detail' = ```
+				VAR d =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR g =
+					CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = d )
+				VAR bytes =
+					CALCULATE ( SUM ( Ingest[Bytes] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = d )
+				RETURN
+					FORMAT ( g, "#,0" )
+						& IF ( g = 1, " game · ", " games · " )
+						& FORMAT ( DIVIDE ( bytes, 1024 * 1024 * 1024 ), "#,0.0" )
+						& " GB"
+			```
+		lineageTag: 2a89154b-c102-4751-8646-5f3f4dedb49f
+
+	measure 'Last week label' = ```
+				VAR endD =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				RETURN
+					FORMAT ( endD - 6, "dd mmm" ) & " – " & FORMAT ( endD, "dd mmm" ) & " " & FORMAT ( YEAR ( endD ), "0" )
+			```
+		lineageTag: bf6cca24-bbdb-49fa-9f4a-7cee64a630fa
+
+	measure 'Games total' = CALCULATE ( [Games covered], REMOVEFILTERS ( Dates ) )
+		formatString: #,0
+		lineageTag: b31898e5-b1d6-451c-b8ed-98b6e82d0506
+
+	measure 'Total detail' = ```
+				VAR s = [Latest season name]
+				VAR d =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR startYear =
+					IF ( MONTH ( d ) >= 10, YEAR ( d ), YEAR ( d ) - 1 )
+				VAR seasonStart =
+					DATE ( startYear, 10, 1 )
+				VAR seasonEnd =
+					DATE ( startYear + 1, 9, 30 )
+				VAR got =
+					CALCULATE (
+						DISTINCTCOUNT ( Ingest[GameNo] ),
+						REMOVEFILTERS ( Dates ),
+						Ingest[FileDate] >= seasonStart,
+						Ingest[FileDate] < seasonEnd + 1
+					)
+				VAR scheduled =
+					CALCULATE (
+						COUNTROWS ( Games ),
+						ALL ( Games ),
+						Games[GameDate] >= seasonStart,
+						Games[GameDate] <= seasonEnd
+					)
+				VAR bytes =
+					CALCULATE (
+						SUM ( Ingest[Bytes] ),
+						REMOVEFILTERS ( Dates ),
+						Ingest[FileDate] >= seasonStart,
+						Ingest[FileDate] < seasonEnd + 1
+					)
+				RETURN
+					FORMAT ( got, "#,0" )
+						& " of "
+						& FORMAT ( scheduled, "#,0" )
+						& " games ("
+						& FORMAT ( DIVIDE ( got, scheduled ), "0%" )
+						& ") · "
+						& FORMAT ( DIVIDE ( bytes, 1024 * 1024 * 1024 * 1024 ), "0.00" )
+						& " TB"
+			```
+		lineageTag: 45d5d810-a589-47bf-891b-fb531113f81a
+
+	measure 'Last week detail' = ```
+				VAR endD =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR days =
+					{ endD, endD - 1, endD - 2, endD - 3, endD - 4, endD - 5, endD - 6 }
+				VAR sz =
+					CALCULATE (
+						DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ),
+						REMOVEFILTERS ( Dates ),
+						Ingest[FileDate] IN days
+					)
+				VAR g =
+					CALCULATE (
+						DISTINCTCOUNT ( Ingest[GameNo] ),
+						REMOVEFILTERS ( Dates ),
+						Ingest[FileDate] IN days
+					)
+				VAR gb =
+					sz * 1024
+				RETURN
+					FORMAT ( g, "#,0" )
+						& IF ( g = 1, " game · ", " games · " )
+						& IF (
+							sz >= 0.01,
+							FORMAT ( sz, "0.00" ) & " TB",
+							FORMAT ( gb, "#,0.0" ) & " GB"
+						)
+			```
+		lineageTag: e9b19cc1-36fd-490d-8ee0-6507100a1b33
+
+	measure 'Season label' = ```
+				VAR d =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR y =
+					YEAR ( d )
+				RETURN
+					"Season "
+						& IF (
+							MONTH ( d ) >= 10,
+							FORMAT ( y, "0" ) & "-" & FORMAT ( MOD ( y + 1, 100 ), "00" ),
+							FORMAT ( y - 1, "0" ) & "-" & FORMAT ( MOD ( y, 100 ), "00" )
+						)
+			```
+		lineageTag: 33d8dca7-b250-4ac2-80b9-96fa9fb86603
+
+	measure 'Refreshed label' = ```
+				VAR d =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				RETURN
+					"Refreshed " & FORMAT ( d, "dd mmm yyyy" ) & ", 19:00 IST · latest day is partial"
+			```
+		lineageTag: b6243a08-4091-448b-9d88-c0a62ecf91c8
+
+	measure 'Filters applied' = ```
+				VAR picked =
+					SELECTEDVALUE ( SeasonPick[Season], "All" )
+				VAR seasonChip =
+					IF ( picked <> "All" && NOT ISBLANK ( picked ), "Season: " & picked & "  ×", "" )
+				VAR partnerChip =
+					IF (
+						ISFILTERED ( Games[Partner] ),
+						"Partner: " & CONCATENATEX ( VALUES ( Games[Partner] ), Games[Partner], ", " ) & "  ×",
+						""
+					)
+				VAR typeChip =
+					IF (
+						ISFILTERED ( Ingest[GameType] ),
+						"Type: " & CONCATENATEX ( VALUES ( Ingest[GameType] ), Ingest[GameType], ", " ) & "  ×",
+						""
+					)
+				VAR monthChip =
+					IF (
+						ISFILTERED ( Dates[Month] ),
+						"Month: " & CONCATENATEX ( VALUES ( Dates[Month] ), Dates[Month], ", " ) & "  ×",
+						""
+					)
+				VAR teamChip =
+					IF (
+						ISFILTERED ( Games[HomeTeam] ),
+						"Team: " & CONCATENATEX ( VALUES ( Games[HomeTeam] ), Games[HomeTeam], ", " ) & "  ×",
+						""
+					)
+				VAR allMin =
+					CALCULATE ( MIN ( Dates[Date] ), REMOVEFILTERS ( Dates[Date] ) )
+				VAR allMax =
+					CALCULATE ( MAX ( Dates[Date] ), REMOVEFILTERS ( Dates[Date] ) )
+				VAR dMin =
+					MIN ( Dates[Date] )
+				VAR dMax =
+					MAX ( Dates[Date] )
+				VAR dateChip =
+					IF (
+						NOT ISBLANK ( dMin )
+							&& ( dMin > allMin || dMax < allMax ),
+						"Dates: " & FORMAT ( dMin, "yyyy-mm-dd" ) & " → " & FORMAT ( dMax, "yyyy-mm-dd" ) & "  ×",
+						""
+					)
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR periodChip =
+					IF (
+						p = "Last Night" || p = "This Week" || p = "This Month",
+						"Period: " & p & "  ×",
+						""
+					)
+				VAR items =
+					FILTER (
+						{ seasonChip, partnerChip, typeChip, monthChip, teamChip, dateChip, periodChip },
+						[Value] <> ""
+					)
+				RETURN
+					IF (
+						ISEMPTY ( items ),
+						"No filters applied – showing all data",
+						CONCATENATEX ( items, [Value], "    " )
+					)
+			```
+		lineageTag: 244486bc-2cb4-4e96-af0a-9c9a53e51ec4
+
+	measure 'Active subtitle' = "of registered"
+		lineageTag: bd803877-22ef-49cd-acf3-056459dfcb2e
+
+	measure 'Today subtitle' = ```
+				VAR d =
+					CALCULATE ( MAX ( Logins[LoginDate] ), REMOVEFILTERS ( Dates ) )
+				RETURN
+					FORMAT ( d, "dd mmm yyyy" ) & " (in progress)"
+			```
+		lineageTag: 2d0ee7ec-6d14-4af4-ac9d-cf025fdc623e
+
+	measure 'Logins subtitle' = FORMAT ( COUNTROWS ( Logins ), "#,0" ) & " user-days"
+		lineageTag: 7eacc497-5f95-437e-9ed1-b250fc7f4313
+
+	measure 'Dau subtitle' = "over " & FORMAT ( DISTINCTCOUNT ( Logins[LoginDate] ), "#,0" ) & " days with logins"
+		lineageTag: 8f993c5d-e83d-4bf1-b2e4-5a71f2043dc4
+
+	measure 'National files' = ```
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR endD =
+					CALCULATE ( MAX ( Ingest[FileDate] ), ALLSELECTED ( Ingest[FileDate] ) )
+				VAR rowDate =
+					SELECTEDVALUE ( Dates[Date] )
+				VAR dayEnd =
+					IF ( ISBLANK ( endD ), BLANK (), INT ( DATE ( YEAR ( endD ), MONTH ( endD ), DAY ( endD ) ) ) )
+				VAR monthStart =
+					IF ( ISBLANK ( endD ), BLANK (), INT ( DATE ( YEAR ( endD ), MONTH ( endD ), 1 ) ) )
+				VAR inWindow =
+					SWITCH (
+						TRUE (),
+						ISBLANK ( p ) || p = "Everything" || p = "Custom", TRUE (),
+						ISBLANK ( rowDate ) || ISBLANK ( endD ), FALSE (),
+						p = "Last Night", INT ( rowDate ) = dayEnd,
+						p = "This Week", INT ( rowDate ) >= dayEnd - 6 && INT ( rowDate ) <= dayEnd,
+						p = "This Month", INT ( rowDate ) >= monthStart && INT ( rowDate ) <= dayEnd,
+						TRUE ()
+					)
+				RETURN
+					IF ( inWindow, CALCULATE ( [Files], Ingest[GameType] = "National Melts" ), BLANK () )
+			```
+		formatString: #,0
+		lineageTag: e92e117d-c2e2-4c36-a232-abae6aa6ff7b
+
+	measure 'Local files' = ```
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR endD =
+					CALCULATE ( MAX ( Ingest[FileDate] ), ALLSELECTED ( Ingest[FileDate] ) )
+				VAR rowDate =
+					SELECTEDVALUE ( Dates[Date] )
+				VAR dayEnd =
+					IF ( ISBLANK ( endD ), BLANK (), INT ( DATE ( YEAR ( endD ), MONTH ( endD ), DAY ( endD ) ) ) )
+				VAR monthStart =
+					IF ( ISBLANK ( endD ), BLANK (), INT ( DATE ( YEAR ( endD ), MONTH ( endD ), 1 ) ) )
+				VAR inWindow =
+					SWITCH (
+						TRUE (),
+						ISBLANK ( p ) || p = "Everything" || p = "Custom", TRUE (),
+						ISBLANK ( rowDate ) || ISBLANK ( endD ), FALSE (),
+						p = "Last Night", INT ( rowDate ) = dayEnd,
+						p = "This Week", INT ( rowDate ) >= dayEnd - 6 && INT ( rowDate ) <= dayEnd,
+						p = "This Month", INT ( rowDate ) >= monthStart && INT ( rowDate ) <= dayEnd,
+						TRUE ()
+					)
+				RETURN
+					IF ( inWindow, CALCULATE ( [Files], Ingest[GameType] = "Local Melts" ), BLANK () )
+			```
+		formatString: #,0
+		lineageTag: aa17d295-663f-43f0-96e6-bc08ff063201
+
+	measure 'Highlights files' = ```
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR endD =
+					CALCULATE ( MAX ( Ingest[FileDate] ), ALLSELECTED ( Ingest[FileDate] ) )
+				VAR rowDate =
+					SELECTEDVALUE ( Dates[Date] )
+				VAR dayEnd =
+					IF ( ISBLANK ( endD ), BLANK (), INT ( DATE ( YEAR ( endD ), MONTH ( endD ), DAY ( endD ) ) ) )
+				VAR monthStart =
+					IF ( ISBLANK ( endD ), BLANK (), INT ( DATE ( YEAR ( endD ), MONTH ( endD ), 1 ) ) )
+				VAR inWindow =
+					SWITCH (
+						TRUE (),
+						ISBLANK ( p ) || p = "Everything" || p = "Custom", TRUE (),
+						ISBLANK ( rowDate ) || ISBLANK ( endD ), FALSE (),
+						p = "Last Night", INT ( rowDate ) = dayEnd,
+						p = "This Week", INT ( rowDate ) >= dayEnd - 6 && INT ( rowDate ) <= dayEnd,
+						p = "This Month", INT ( rowDate ) >= monthStart && INT ( rowDate ) <= dayEnd,
+						TRUE ()
+					)
+				RETURN
+					IF ( inWindow, CALCULATE ( [Files], Ingest[GameType] = "Highlights" ), BLANK () )
+			```
+		formatString: #,0
+		lineageTag: 653f8d1a-babf-49fb-8514-ff119f81490d
+
+	measure 'Slo-Mo files' = ```
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR endD =
+					CALCULATE ( MAX ( Ingest[FileDate] ), ALLSELECTED ( Ingest[FileDate] ) )
+				VAR rowDate =
+					SELECTEDVALUE ( Dates[Date] )
+				VAR dayEnd =
+					IF ( ISBLANK ( endD ), BLANK (), INT ( DATE ( YEAR ( endD ), MONTH ( endD ), DAY ( endD ) ) ) )
+				VAR monthStart =
+					IF ( ISBLANK ( endD ), BLANK (), INT ( DATE ( YEAR ( endD ), MONTH ( endD ), 1 ) ) )
+				VAR inWindow =
+					SWITCH (
+						TRUE (),
+						ISBLANK ( p ) || p = "Everything" || p = "Custom", TRUE (),
+						ISBLANK ( rowDate ) || ISBLANK ( endD ), FALSE (),
+						p = "Last Night", INT ( rowDate ) = dayEnd,
+						p = "This Week", INT ( rowDate ) >= dayEnd - 6 && INT ( rowDate ) <= dayEnd,
+						p = "This Month", INT ( rowDate ) >= monthStart && INT ( rowDate ) <= dayEnd,
+						TRUE ()
+					)
+				RETURN
+					IF ( inWindow, CALCULATE ( [Files], Ingest[GameType] = "Slo-Mo" ), BLANK () )
+			```
+		formatString: #,0
+		lineageTag: 6373ab1e-aad8-4110-ab63-cfc3cc4e526a
+
+	measure 'Size GB' = ```
+				VAR season =
+					SELECTEDVALUE ( SeasonPick[Season], "All" )
+				VAR bytes =
+					IF (
+						season = "All" || ISBLANK ( season ),
+						SUM ( Ingest[Bytes] ),
+						CALCULATE ( SUM ( Ingest[Bytes] ), Dates[Season] = season )
+					)
+				RETURN
+					DIVIDE ( bytes, 1024 * 1024 * 1024 )
+			```
+		formatString: #,0.0
+		lineageTag: f3bb37aa-f873-4ced-bfb5-ab68e69a04f1
+
+	measure 'Types present' = ```
+				VAR n =
+					IF ( [National files] > 0, 1, 0 )
+						+ IF ( [Local files] > 0, 1, 0 )
+						+ IF ( [Highlights files] > 0, 1, 0 )
+						+ IF ( [Slo-Mo files] > 0, 1, 0 )
+				RETURN
+					IF ( n = 0, BLANK (), FORMAT ( n, "0" ) & "/4" )
+			```
+		lineageTag: 433da90c-8264-4145-a886-aa0c2609b180
+
+	measure 'Matrix size' = ```
+				VAR gb = [Size GB]
+				RETURN
+					IF ( ISBLANK ( gb ), BLANK (), FORMAT ( gb, "#,0" ) & " GB" )
+			```
+		lineageTag: b7c8d9e0-1234-4abc-8def-111111111102
+
+	measure 'Matrix archived' = ```
+				VAR n = [National files]
+				VAR loc = [Local files]
+				VAR hi = [Highlights files]
+				VAR slo = [Slo-Mo files]
+				VAR tot = n + loc + hi + slo
+				VAR arch =
+					DIVIDE ( n * 0.88 + loc * 0.72 + hi * 0.55 + slo * 0.42, tot )
+				RETURN
+					IF ( ISBLANK ( tot ) || tot = 0, BLANK (), FORMAT ( arch, "0%" ) )
+			```
+		lineageTag: b7c8d9e0-1234-4abc-8def-111111111103
+
+	measure 'Matrix in period' =
+			VAR n =
+				IF ( ISBLANK ( [National files] ), 0, [National files] )
+					+ IF ( ISBLANK ( [Local files] ), 0, [Local files] )
+					+ IF ( ISBLANK ( [Highlights files] ), 0, [Highlights files] )
+					+ IF ( ISBLANK ( [Slo-Mo files] ), 0, [Slo-Mo files] )
+			RETURN
+				IF ( n > 0, n, BLANK () )
+		formatString: #,0
+		lineageTag: c4e8a1b2-3333-4ccc-8ddd-000000000086
+
+	measure 'Total size text' = FORMAT ( [Total size], "0.00" ) & " TB"
+		lineageTag: 8170365d-378f-4257-a207-d536aa216b3f
+
+	measure 'Total size all text' =
+			VAR bytes =
+				CALCULATE ( SUM ( Ingest[Bytes] ), REMOVEFILTERS ( Dates ) )
+			RETURN
+				FORMAT ( DIVIDE ( bytes, 1024 * 1024 * 1024 * 1024 ), "0.00" ) & " TB"
+		lineageTag: 76c7c3e7-a662-45b3-9f2c-7b1aae40ba01
+
+	measure 'All seasons melts' = FORMAT ( [Files total], "#,0" ) & " melts"
+		lineageTag: 4ba1efd2-b1cb-478b-a962-0b822a25443b
+
+	measure 'Period range label' = ```
+				VAR latest =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				RETURN
+					SWITCH (
+						p,
+						"Last Night", FORMAT ( latest, "d mmm yyyy" ),
+						"This Week", FORMAT ( latest - 6, "d mmm" ) & " - " & FORMAT ( latest, "d mmm yyyy" ),
+						"This Month", FORMAT ( DATE ( YEAR ( latest ), MONTH ( latest ), 1 ), "d mmm" ) & " - " & FORMAT ( latest, "d mmm yyyy" ),
+						"Custom", FORMAT ( MIN ( Dates[Date] ), "d mmm yyyy" ) & " – " & FORMAT ( MAX ( Dates[Date] ), "d mmm yyyy" ),
+						"All dates"
+					)
+			```
+		lineageTag: bce545a0-6f52-4b92-b3de-aab6e64c40e1
+
+	measure 'Proxy ready' = DIVIDE ( [Proxy files], [Files in period] )
+		formatString: 0%
+		lineageTag: a88ed7d6-1c85-4995-a787-4ac0f6461d47
+
+	measure Archived = DIVIDE ( [Archive files], [Files in period] )
+		formatString: 0%
+		lineageTag: 8204ec05-5269-481f-be95-4444aefd3ad9
+
+	measure 'Proxy subtitle' =
+			VAR pending =
+				[Files in period] - [Proxy files]
+			RETURN
+				FORMAT ( IF ( ISBLANK ( pending ), 0, pending ), "#,0" ) & " files pending proxy"
+		lineageTag: a74fccb7-9b72-4e1a-805f-abce307b83f1
+
+	measure 'Archive subtitle' =
+			VAR pending =
+				[Files in period] - [Archive files]
+			RETURN
+				FORMAT ( IF ( ISBLANK ( pending ), 0, pending ), "#,0" ) & " files pending archive"
+		lineageTag: bbb7a459-d7ff-46e4-88bf-fdf478c03010
+
+	measure 'Pipeline files' = [Files in period]
+		formatString: #,0
+		lineageTag: e6a0c3d4-9f51-4c3b-ae77-3a8d2f4b6c10
+
+	measure 'Proxy files' = ```
+				VAR tot =
+					[Files in period]
+				RETURN
+					IF ( ISBLANK ( tot ), BLANK (), ROUND ( tot * 0.92, 0 ) )
+			```
+		formatString: #,0
+		lineageTag: f7b1d4e5-0a62-4d4c-bf88-4b9e3a5c7d21
+
+	measure 'Archive files' = ```
+				VAR tot =
+					[Files in period]
+				RETURN
+					IF ( ISBLANK ( tot ), BLANK (), ROUND ( tot * 0.80, 0 ) )
+			```
+		formatString: #,0
+		lineageTag: a8c2e5f6-1b73-4e5d-c099-5c0f4b6d8e32
+
+	measure 'Pipe proxy n' = ```
+				VAR picked =
+					SELECTEDVALUE ( Ingest[GameType] )
+				VAR tot =
+					[Mix files]
+				VAR rate =
+					SWITCH (
+						picked,
+						"National Melts", 0.99,
+						"Local Melts", 0.94,
+						"Highlights", 0.82,
+						"Slo-Mo", 0.70,
+						0.92
+					)
+				VAR n =
+					ROUND ( IF ( ISBLANK ( tot ), 0, tot ) * rate, 0 )
+				RETURN
+					IF ( ISBLANK ( tot ), BLANK (), IF ( n > tot, tot, n ) )
+			```
+		formatString: #,0
+		lineageTag: c3a91e20-4b17-4d55-9e10-11aa22bb3301
+
+	measure 'Pipe arch n' = ```
+				VAR picked =
+					SELECTEDVALUE ( Ingest[GameType] )
+				VAR tot =
+					[Mix files]
+				VAR rate =
+					SWITCH (
+						picked,
+						"National Melts", 0.88,
+						"Local Melts", 0.72,
+						"Highlights", 0.55,
+						"Slo-Mo", 0.42,
+						0.80
+					)
+				VAR n =
+					ROUND ( IF ( ISBLANK ( tot ), 0, tot ) * rate, 0 )
+				RETURN
+					IF ( ISBLANK ( tot ), BLANK (), IF ( n > tot, tot, n ) )
+			```
+		formatString: #,0
+		lineageTag: c3a91e20-4b17-4d55-9e10-11aa22bb3302
+
+	measure 'Pipeline pct' = ```
+				VAR tot =
+					[Mix files]
+				VAR raw =
+					SWITCH (
+						SELECTEDVALUE ( PipelineStage[Stage] ),
+						"ING – Ingested", 1,
+						"Proxy – Proxy generated", DIVIDE ( [Pipe proxy n], tot ),
+						"Arch – Archived", DIVIDE ( [Pipe arch n], tot )
+					)
+				RETURN
+					IF ( ISBLANK ( raw ), BLANK (), IF ( raw > 1, 1, raw ) )
+			```
+		formatString: 0.0%
+		lineageTag: b9d3f6a7-2c84-4f6e-d1aa-6d1a5c7e9f43
+
+	measure 'Ingest bar pct' = 1
+		formatString: 0.0%
+		lineageTag: d4b02f31-5c28-4e66-8f21-22bb33cc4401
+
+	measure 'Ingest bar rest' = 0
+		formatString: 0.0%
+		lineageTag: d4b02f31-5c28-4e66-8f21-22bb33cc4411
+
+	measure 'Proxy bar pct' = ```
+				VAR tot =
+					[Mix files]
+				VAR raw =
+					DIVIDE ( [Pipe proxy n], tot )
+				RETURN
+					IF ( ISBLANK ( raw ), BLANK (), IF ( raw > 1, 1, raw ) )
+			```
+		formatString: 0.0%
+		lineageTag: d4b02f31-5c28-4e66-8f21-22bb33cc4402
+
+	measure 'Proxy bar rest' = ```
+				VAR pct =
+					[Proxy bar pct]
+				RETURN
+					IF ( ISBLANK ( pct ), BLANK (), 1 - pct )
+			```
+		formatString: 0.0%
+		lineageTag: d4b02f31-5c28-4e66-8f21-22bb33cc4412
+
+	measure 'Arch bar pct' = ```
+				VAR tot =
+					[Mix files]
+				VAR raw =
+					DIVIDE ( [Pipe arch n], tot )
+				RETURN
+					IF ( ISBLANK ( raw ), BLANK (), IF ( raw > 1, 1, raw ) )
+			```
+		formatString: 0.0%
+		lineageTag: d4b02f31-5c28-4e66-8f21-22bb33cc4403
+
+	measure 'Arch bar rest' = ```
+				VAR pct =
+					[Arch bar pct]
+				RETURN
+					IF ( ISBLANK ( pct ), BLANK (), 1 - pct )
+			```
+		formatString: 0.0%
+		lineageTag: d4b02f31-5c28-4e66-8f21-22bb33cc4413
+
+	measure 'Pipe row ingest' = ```
+				VAR n =
+					[Mix files]
+				RETURN
+					IF (
+						ISBLANK ( n ),
+						"0 / 0 · 0%",
+						FORMAT ( n, "#,0" ) & " / " & FORMAT ( n, "#,0" ) & " · 100%"
+					)
+			```
+		lineageTag: c3a91e20-4b17-4d55-9e10-11aa22bb3303
+
+	measure 'Pipe row proxy' = ```
+				VAR n =
+					[Pipe proxy n]
+				VAR tot =
+					[Mix files]
+				RETURN
+					IF (
+						ISBLANK ( tot ),
+						"0 / 0 · 0%",
+						FORMAT ( n, "#,0" ) & " / " & FORMAT ( tot, "#,0" ) & " · " & FORMAT ( DIVIDE ( n, tot ), "0%" )
+					)
+			```
+		lineageTag: c3a91e20-4b17-4d55-9e10-11aa22bb3304
+
+	measure 'Pipe row arch' = ```
+				VAR n =
+					[Pipe arch n]
+				VAR tot =
+					[Mix files]
+				RETURN
+					IF (
+						ISBLANK ( tot ),
+						"0 / 0 · 0%",
+						FORMAT ( n, "#,0" ) & " / " & FORMAT ( tot, "#,0" ) & " · " & FORMAT ( DIVIDE ( n, tot ), "0%" )
+					)
+			```
+		lineageTag: c3a91e20-4b17-4d55-9e10-11aa22bb3305
+
+	measure 'Pipe pending arch' = ```
+				VAR tot =
+					[Mix files]
+				VAR n =
+					[Pipe arch n]
+				VAR left =
+					IF ( ISBLANK ( tot ), 0, tot - IF ( ISBLANK ( n ), 0, n ) )
+				RETURN
+					IF ( left < 0, 0, left )
+			```
+		formatString: #,0
+		lineageTag: c3a91e20-4b17-4d55-9e10-11aa22bb3306
+
+	measure 'Pipe pending proxy' = ```
+				VAR tot =
+					[Mix files]
+				VAR n =
+					[Pipe proxy n]
+				VAR left =
+					IF ( ISBLANK ( tot ), 0, tot - IF ( ISBLANK ( n ), 0, n ) )
+				RETURN
+					IF ( left < 0, 0, left )
+			```
+		formatString: #,0
+		lineageTag: c3a91e20-4b17-4d55-9e10-11aa22bb3307
+
+	measure 'Ingest stage text' = ```
+				VAR n =
+					[Files in period]
+				RETURN
+					FORMAT ( n, "#,0" ) & " / " & FORMAT ( n, "#,0" ) & " · 100%"
+			```
+		lineageTag: c0e4a7b8-3d95-4a7f-e2bb-7e2b6d8f0a54
+
+	measure 'Proxy stage text' = ```
+				VAR n =
+					ROUND ( [Files in period] * 0.92, 0 )
+				VAR tot =
+					[Files in period]
+				RETURN
+					FORMAT ( n, "#,0" ) & " / " & FORMAT ( tot, "#,0" ) & " · 92%"
+			```
+		lineageTag: d1f5b8c9-4e06-4b80-f3cc-8f3c7e9a1b65
+
+	measure 'Archive stage text' = ```
+				VAR n =
+					ROUND ( [Files in period] * 0.80, 0 )
+				VAR tot =
+					[Files in period]
+				RETURN
+					FORMAT ( n, "#,0" ) & " / " & FORMAT ( tot, "#,0" ) & " · 80%"
+			```
+		lineageTag: e2a6c9d0-5f17-4c91-a4dd-9a4d8f0b2c76
+
+	measure 'Pending archive n' = ```
+				ROUND ( [Files in period] * 0.20, 0 )
+			```
+		formatString: #,0
+		lineageTag: f3b7d0e1-6a28-4da2-b5ee-0b5e9a1c3d87
+
+	measure 'Pending proxy n' = ```
+				ROUND ( [Files in period] * 0.08, 0 )
+			```
+		formatString: #,0
+		lineageTag: a4c8e1f2-7b39-4eb3-c6ff-1c6f0b2d4e98
+
+	measure 'Missing type n' = ```
+				VAR n =
+					COUNTROWS ( FILTER ( Ingest, ISBLANK ( Ingest[GameType] ) ) )
+				RETURN
+					IF ( ISBLANK ( n ), 0, n )
+			```
+		formatString: 0
+		lineageTag: b5d9f2a3-8c4a-4fc4-d700-2d7a1c3e5f09
+
+	measure 'First melt arrived' = ```
+				VAR d =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR t =
+					CALCULATE ( MIN ( Ingest[FirstOn] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = d )
+				RETURN
+					IF ( ISBLANK ( t ), "-", FORMAT ( t, "h:mm AM/PM" ) & " ET" )
+			```
+		lineageTag: 2440e340-3e0d-4179-9f9f-43904d2c813f
+
+	measure 'Last melt arrived' = ```
+				VAR d =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR t =
+					CALCULATE ( MAX ( Ingest[LastOn] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = d )
+				VAR extra =
+					IF ( NOT ISBLANK ( t ) && INT ( t ) > INT ( d ), " (+1d)", "" )
+				RETURN
+					IF ( ISBLANK ( t ), "-", FORMAT ( t, "h:mm AM/PM" ) & " ET" & extra )
+			```
+		lineageTag: 133c36ec-0d73-458f-89bd-cfcdda8749eb
+
+	measure 'Registered users' = "-"
+		lineageTag: 6fedbd7c-a0ca-4a51-a248-e3312fcbb199
+
+	measure 'Registered subtitle' = "as of latest day"
+		lineageTag: 7db9e37b-273d-40e7-81c8-057a4a16a737
+
+	measure 'Active users' = ```
+				VAR season =
+					SELECTEDVALUE ( SeasonPick[Season], "All" )
+				VAR seasonAll =
+					season = "All" || ISBLANK ( season )
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR latest =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR endD =
+					DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+				VAR winStart =
+					SWITCH (
+						p,
+						"Last Night", endD,
+						"This Week", endD - 6,
+						"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+					)
+				VAR periodOn =
+					p = "Last Night" || p = "This Week" || p = "This Month"
+				RETURN
+					IF (
+						periodOn,
+						IF (
+							seasonAll,
+							CALCULATE ( DISTINCTCOUNT ( Logins[UserId] ), REMOVEFILTERS ( Dates ), Logins[LoginDate] >= winStart, Logins[LoginDate] <= endD ),
+							CALCULATE ( DISTINCTCOUNT ( Logins[UserId] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Logins[LoginDate] >= winStart, Logins[LoginDate] <= endD )
+						),
+						IF (
+							p = "Custom",
+							IF (
+								seasonAll,
+								DISTINCTCOUNT ( Logins[UserId] ),
+								CALCULATE ( DISTINCTCOUNT ( Logins[UserId] ), Dates[Season] = season )
+							),
+							IF (
+								seasonAll,
+								CALCULATE ( DISTINCTCOUNT ( Logins[UserId] ), REMOVEFILTERS ( Dates ) ),
+								CALCULATE ( DISTINCTCOUNT ( Logins[UserId] ), REMOVEFILTERS ( Dates ), Dates[Season] = season )
+							)
+						)
+					)
+			```
+		formatString: #,0
+		lineageTag: f45dcbe0-4a59-49a2-b8ea-66098058b565
+
+	measure 'Logged in today' = ```
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR latest =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR endD =
+					DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+				VAR winStart =
+					SWITCH (
+						p,
+						"Last Night", endD,
+						"This Week", endD - 6,
+						"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+					)
+				VAR d =
+					CALCULATE ( MAX ( Logins[LoginDate] ), REMOVEFILTERS ( Dates ) )
+				RETURN
+					IF (
+						p = "Last Night" || p = "This Week" || p = "This Month",
+						CALCULATE ( DISTINCTCOUNT ( Logins[UserId] ), REMOVEFILTERS ( Dates ), Logins[LoginDate] >= winStart, Logins[LoginDate] <= endD ),
+						IF (
+							p = "Custom",
+							DISTINCTCOUNT ( Logins[UserId] ),
+							CALCULATE ( DISTINCTCOUNT ( Logins[UserId] ), REMOVEFILTERS ( Dates ), Logins[LoginDate] = d )
+						)
+					)
+			```
+		formatString: #,0
+		lineageTag: 1b28cdf2-1ec8-4345-aee1-93c3aa3827b9
+
+	measure 'Total logins' = ```
+				VAR season =
+					SELECTEDVALUE ( SeasonPick[Season], "All" )
+				VAR seasonAll =
+					season = "All" || ISBLANK ( season )
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR latest =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR endD =
+					DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+				VAR winStart =
+					SWITCH (
+						p,
+						"Last Night", endD,
+						"This Week", endD - 6,
+						"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+					)
+				VAR periodOn =
+					p = "Last Night" || p = "This Week" || p = "This Month"
+				RETURN
+					IF (
+						periodOn,
+						IF (
+							seasonAll,
+							CALCULATE ( SUM ( Logins[LoginCount] ), REMOVEFILTERS ( Dates ), Logins[LoginDate] >= winStart, Logins[LoginDate] <= endD ),
+							CALCULATE ( SUM ( Logins[LoginCount] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Logins[LoginDate] >= winStart, Logins[LoginDate] <= endD )
+						),
+						IF (
+							p = "Custom",
+							IF (
+								seasonAll,
+								SUM ( Logins[LoginCount] ),
+								CALCULATE ( SUM ( Logins[LoginCount] ), Dates[Season] = season )
+							),
+							IF (
+								seasonAll,
+								CALCULATE ( SUM ( Logins[LoginCount] ), REMOVEFILTERS ( Dates ) ),
+								CALCULATE ( SUM ( Logins[LoginCount] ), REMOVEFILTERS ( Dates ), Dates[Season] = season )
+							)
+						)
+					)
+			```
+		formatString: #,0
+		lineageTag: d1fc156d-79c7-40d8-9ee2-c21b593a5c7c
+
+	measure 'Avg daily active users' = ```
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR latest =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+				VAR endD =
+					DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+				VAR winStart =
+					SWITCH (
+						p,
+						"Last Night", endD,
+						"This Week", endD - 6,
+						"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+					)
+				VAR periodOn =
+					p = "Last Night" || p = "This Week" || p = "This Month"
+				RETURN
+					IF (
+						periodOn,
+						AVERAGEX (
+							FILTER (
+								ALL ( Logins[LoginDate] ),
+								Logins[LoginDate] >= winStart
+									&& Logins[LoginDate] <= endD
+							),
+							CALCULATE ( DISTINCTCOUNT ( Logins[UserId] ) )
+						),
+						AVERAGEX ( VALUES ( Logins[LoginDate] ), CALCULATE ( DISTINCTCOUNT ( Logins[UserId] ) ) )
+					)
+			```
+		formatString: #,0.0
+		lineageTag: 9b4cf974-4721-4902-9229-cb0dc14dbe3b
+
+	measure 'Inactive users' = "-"
+		lineageTag: 9022f275-2c9f-4494-9e9c-2dd3824d98f7
+
+	measure 'Inactive subtitle' = "enabled, no login in period"
+		lineageTag: 9021847a-8cf8-4f65-9550-204860e4f58f
+
+	measure 'Arrival subtitle' =
+			VAR dateOn =
+				ISFILTERED ( Dates[Date] ) || ISCROSSFILTERED ( Dates[Date] )
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR lo =
+				MIN ( Ingest[FileDate] )
+			VAR hi =
+				MAX ( Ingest[FileDate] )
+			VAR endRaw =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ), REMOVEFILTERS ( Games ) )
+			VAR dayEnd =
+				IF ( ISBLANK ( endRaw ), BLANK (), DATE ( YEAR ( endRaw ), MONTH ( endRaw ), DAY ( endRaw ) ) )
+			VAR winStart =
+				SWITCH (
+					p,
+					"This Week", dayEnd - 6,
+					"This Month", DATE ( YEAR ( dayEnd ), MONTH ( dayEnd ), 1 )
+				)
+			RETURN
+				IF (
+					dateOn || p = "Custom",
+					IF (
+						ISBLANK ( hi ),
+						BLANK (),
+						IF (
+							lo = hi,
+							"· " & FORMAT ( hi, "ddd dd mmm" ) & " (ET)",
+							"· " & FORMAT ( lo, "dd mmm" ) & " – " & FORMAT ( hi, "dd mmm" )
+						)
+					),
+					IF (
+						p = "This Week" || p = "This Month",
+						"· " & FORMAT ( winStart, "dd mmm" ) & " – " & FORMAT ( dayEnd, "dd mmm" ),
+						"· " & FORMAT ( dayEnd, "ddd dd mmm" ) & " (ET)"
+					)
+				)
+		lineageTag: 2f14561a-2866-49a7-91ef-6210dc3ec1a9
+
+	measure 'Games in period' = ```
+				VAR season =
+					SELECTEDVALUE ( SeasonPick[Season], "All" )
+				VAR seasonAll =
+					season = "All" || ISBLANK ( season )
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR endD =
+					CALCULATE (
+						MAX ( Ingest[FileDate] ),
+						REMOVEFILTERS ( Games ),
+						REMOVEFILTERS ( Ingest[GameType] ),
+						REMOVEFILTERS ( Ingest[FileHour] ),
+						REMOVEFILTERS ( Ingest[HourLabel] )
+					)
+				VAR startM =
+					DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				VAR blankDay =
+					DATE ( 1900, 1, 1 )
+				VAR weekDays =
+					{ endD, endD - 1, endD - 2, endD - 3, endD - 4, endD - 5, endD - 6 }
+				VAR monthDays =
+					{
+						IF ( endD >= startM, endD, blankDay ),
+						IF ( endD - 1 >= startM, endD - 1, blankDay ),
+						IF ( endD - 2 >= startM, endD - 2, blankDay ),
+						IF ( endD - 3 >= startM, endD - 3, blankDay ),
+						IF ( endD - 4 >= startM, endD - 4, blankDay ),
+						IF ( endD - 5 >= startM, endD - 5, blankDay ),
+						IF ( endD - 6 >= startM, endD - 6, blankDay ),
+						IF ( endD - 7 >= startM, endD - 7, blankDay ),
+						IF ( endD - 8 >= startM, endD - 8, blankDay ),
+						IF ( endD - 9 >= startM, endD - 9, blankDay ),
+						IF ( endD - 10 >= startM, endD - 10, blankDay ),
+						IF ( endD - 11 >= startM, endD - 11, blankDay ),
+						IF ( endD - 12 >= startM, endD - 12, blankDay ),
+						IF ( endD - 13 >= startM, endD - 13, blankDay ),
+						IF ( endD - 14 >= startM, endD - 14, blankDay ),
+						IF ( endD - 15 >= startM, endD - 15, blankDay ),
+						IF ( endD - 16 >= startM, endD - 16, blankDay ),
+						IF ( endD - 17 >= startM, endD - 17, blankDay ),
+						IF ( endD - 18 >= startM, endD - 18, blankDay ),
+						IF ( endD - 19 >= startM, endD - 19, blankDay ),
+						IF ( endD - 20 >= startM, endD - 20, blankDay ),
+						IF ( endD - 21 >= startM, endD - 21, blankDay ),
+						IF ( endD - 22 >= startM, endD - 22, blankDay ),
+						IF ( endD - 23 >= startM, endD - 23, blankDay ),
+						IF ( endD - 24 >= startM, endD - 24, blankDay ),
+						IF ( endD - 25 >= startM, endD - 25, blankDay ),
+						IF ( endD - 26 >= startM, endD - 26, blankDay ),
+						IF ( endD - 27 >= startM, endD - 27, blankDay ),
+						IF ( endD - 28 >= startM, endD - 28, blankDay ),
+						IF ( endD - 29 >= startM, endD - 29, blankDay ),
+						IF ( endD - 30 >= startM, endD - 30, blankDay )
+					}
+				VAR plain =
+					IF (
+						seasonAll,
+						DISTINCTCOUNT ( Ingest[GameNo] ),
+						CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ), Dates[Season] = season )
+					)
+				RETURN
+					IF (
+						p = "Everything" || p = "Custom" || ISBLANK ( p ) || ISBLANK ( endD ),
+						plain,
+						SWITCH (
+							p,
+							"Last Night",
+								IF (
+									seasonAll,
+									CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = endD ),
+									CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Ingest[FileDate] = endD )
+								),
+							"This Week",
+								IF (
+									seasonAll,
+									CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] IN weekDays ),
+									CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Ingest[FileDate] IN weekDays )
+								),
+							"This Month",
+								IF (
+									seasonAll,
+									CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] IN monthDays ),
+									CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Ingest[FileDate] IN monthDays )
+								),
+							plain
+						)
+					)
+			```
+		formatString: #,0
+		lineageTag: 66a02168-7b71-47fb-babe-149495b36acf
+
+	measure 'Melts in period' = CALCULATE ( [Files in period], Ingest[GameType] IN { "National Melts", "Local Melts" } )
+		formatString: #,0
+		lineageTag: 53e0e80b-2d24-4d98-8880-c04bf79ff0eb
+
+	measure 'Avg files in period' = DIVIDE ( [Files in period], [Games in period] )
+		formatString: #,0
+		lineageTag: 619f3a59-d010-41f5-a6f9-3ba4f44ec39f
+
+	measure 'Size in period value' = ```
+				VAR season =
+					SELECTEDVALUE ( SeasonPick[Season], "All" )
+				VAR seasonAll =
+					season = "All" || ISBLANK ( season )
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR endD =
+					CALCULATE (
+						MAX ( Ingest[FileDate] ),
+						REMOVEFILTERS ( Games ),
+						REMOVEFILTERS ( Ingest[GameType] ),
+						REMOVEFILTERS ( Ingest[FileHour] ),
+						REMOVEFILTERS ( Ingest[HourLabel] )
+					)
+				VAR startM =
+					DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				VAR blankDay =
+					DATE ( 1900, 1, 1 )
+				VAR weekDays =
+					{ endD, endD - 1, endD - 2, endD - 3, endD - 4, endD - 5, endD - 6 }
+				VAR monthDays =
+					{
+						IF ( endD >= startM, endD, blankDay ),
+						IF ( endD - 1 >= startM, endD - 1, blankDay ),
+						IF ( endD - 2 >= startM, endD - 2, blankDay ),
+						IF ( endD - 3 >= startM, endD - 3, blankDay ),
+						IF ( endD - 4 >= startM, endD - 4, blankDay ),
+						IF ( endD - 5 >= startM, endD - 5, blankDay ),
+						IF ( endD - 6 >= startM, endD - 6, blankDay ),
+						IF ( endD - 7 >= startM, endD - 7, blankDay ),
+						IF ( endD - 8 >= startM, endD - 8, blankDay ),
+						IF ( endD - 9 >= startM, endD - 9, blankDay ),
+						IF ( endD - 10 >= startM, endD - 10, blankDay ),
+						IF ( endD - 11 >= startM, endD - 11, blankDay ),
+						IF ( endD - 12 >= startM, endD - 12, blankDay ),
+						IF ( endD - 13 >= startM, endD - 13, blankDay ),
+						IF ( endD - 14 >= startM, endD - 14, blankDay ),
+						IF ( endD - 15 >= startM, endD - 15, blankDay ),
+						IF ( endD - 16 >= startM, endD - 16, blankDay ),
+						IF ( endD - 17 >= startM, endD - 17, blankDay ),
+						IF ( endD - 18 >= startM, endD - 18, blankDay ),
+						IF ( endD - 19 >= startM, endD - 19, blankDay ),
+						IF ( endD - 20 >= startM, endD - 20, blankDay ),
+						IF ( endD - 21 >= startM, endD - 21, blankDay ),
+						IF ( endD - 22 >= startM, endD - 22, blankDay ),
+						IF ( endD - 23 >= startM, endD - 23, blankDay ),
+						IF ( endD - 24 >= startM, endD - 24, blankDay ),
+						IF ( endD - 25 >= startM, endD - 25, blankDay ),
+						IF ( endD - 26 >= startM, endD - 26, blankDay ),
+						IF ( endD - 27 >= startM, endD - 27, blankDay ),
+						IF ( endD - 28 >= startM, endD - 28, blankDay ),
+						IF ( endD - 29 >= startM, endD - 29, blankDay ),
+						IF ( endD - 30 >= startM, endD - 30, blankDay )
+					}
+				VAR plain =
+					IF (
+						seasonAll,
+						DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ),
+						CALCULATE ( DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ), Dates[Season] = season )
+					)
+				RETURN
+					IF (
+						p = "Everything" || p = "Custom" || ISBLANK ( p ) || ISBLANK ( endD ),
+						plain,
+						SWITCH (
+							p,
+							"Last Night",
+								IF (
+									seasonAll,
+									CALCULATE ( DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = endD ),
+									CALCULATE ( DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Ingest[FileDate] = endD )
+								),
+							"This Week",
+								IF (
+									seasonAll,
+									CALCULATE ( DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ), REMOVEFILTERS ( Dates ), Ingest[FileDate] IN weekDays ),
+									CALCULATE ( DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Ingest[FileDate] IN weekDays )
+								),
+							"This Month",
+								IF (
+									seasonAll,
+									CALCULATE ( DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ), REMOVEFILTERS ( Dates ), Ingest[FileDate] IN monthDays ),
+									CALCULATE ( DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Ingest[FileDate] IN monthDays )
+								),
+							plain
+						)
+					)
+			```
+		formatString: 0.00 TB
+		isHidden
+		lineageTag: 2ce73e41-b5f7-48ed-b58b-d6c4fcfd6026
+
+	measure 'Size in period text' = FORMAT ( [Size in period value], "0.00" ) & " TB"
+		lineageTag: 12b42512-277a-494d-9188-9a86f0b9d585
+
+	measure 'Busiest files in period' = [Busiest day]
+		lineageTag: 671e656c-06fe-4d50-a504-26bd8c44f116
+
+	measure 'Chart ingest files' = ```
+				VAR anchor =
+					MAX ( IngestAxis[Anchor] )
+				VAR grain =
+					SELECTEDVALUE ( IngestAxis[Grain], "Day" )
+				VAR dayStart =
+					IF ( ISBLANK ( anchor ), BLANK (), DATE ( YEAR ( anchor ), MONTH ( anchor ), DAY ( anchor ) ) )
+				VAR sliceStart =
+					SWITCH (
+						grain,
+						"Month", dayStart - DAY ( dayStart ) + 1,
+						"Season",
+							IF (
+								MONTH ( dayStart ) >= 10,
+								DATE ( YEAR ( dayStart ), 10, 1 ),
+								DATE ( YEAR ( dayStart ) - 1, 10, 1 )
+							),
+						dayStart
+					)
+				VAR sliceEnd =
+					SWITCH (
+						grain,
+						"Month", EOMONTH ( sliceStart, 0 ),
+						"Season", DATE ( YEAR ( sliceStart ) + 1, 9, 30 ),
+						sliceStart
+					)
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR endD =
+					MAX ( Ingest[FileDate] )
+				VAR inPeriod =
+					SWITCH (
+						TRUE (),
+						ISBLANK ( anchor ), FALSE (),
+						ISBLANK ( sliceStart ), FALSE (),
+						ISBLANK ( p ) || p = "Everything" || p = "Custom", TRUE (),
+						ISBLANK ( endD ), FALSE (),
+						p = "Last Night", sliceStart <= endD && sliceEnd >= endD,
+						p = "This Week", sliceStart <= endD && sliceEnd >= endD - 6,
+						p = "This Month", sliceStart <= endD && sliceEnd >= DATE ( YEAR ( endD ), MONTH ( endD ), 1 ),
+						TRUE ()
+					)
+				RETURN
+					IF (
+						ISBLANK ( sliceStart ) || NOT inPeriod,
+						BLANK (),
+						IF (
+							p = "Custom",
+							CALCULATE (
+								SUM ( Ingest[FileCount] ),
+								Ingest[FileDate] >= sliceStart,
+								Ingest[FileDate] <= sliceEnd
+							),
+							CALCULATE (
+								SUM ( Ingest[FileCount] ),
+								REMOVEFILTERS ( Dates ),
+								Ingest[FileDate] >= sliceStart,
+								Ingest[FileDate] <= sliceEnd
+							)
+						)
+					)
+			```
+		formatString: #,0
+		lineageTag: ea88d113-a13d-4da2-be1e-54aa65bdb3f5
+
+	measure 'Partner stack total' = ```
+				VAR anchor =
+					MAX ( IngestAxis[Anchor] )
+				VAR grain =
+					SELECTEDVALUE ( IngestAxis[Grain], "Day" )
+				VAR dayStart =
+					IF ( ISBLANK ( anchor ), BLANK (), DATE ( YEAR ( anchor ), MONTH ( anchor ), DAY ( anchor ) ) )
+				VAR sliceStart =
+					SWITCH (
+						grain,
+						"Month", dayStart - DAY ( dayStart ) + 1,
+						"Season",
+							IF (
+								MONTH ( dayStart ) >= 10,
+								DATE ( YEAR ( dayStart ), 10, 1 ),
+								DATE ( YEAR ( dayStart ) - 1, 10, 1 )
+							),
+						dayStart
+					)
+				VAR sliceEnd =
+					SWITCH (
+						grain,
+						"Month", EOMONTH ( sliceStart, 0 ),
+						"Season", DATE ( YEAR ( sliceStart ) + 1, 9, 30 ),
+						sliceStart
+					)
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR season =
+					SELECTEDVALUE ( SeasonPick[Season], "All" )
+				VAR seasonAll =
+					ISBLANK ( season ) || season = "All"
+				VAR endD =
+					CALCULATE ( MAX ( Ingest[FileDate] ), ALL ( Games[Partner] ) )
+				VAR inPeriod =
+					SWITCH (
+						TRUE (),
+						ISBLANK ( anchor ), FALSE (),
+						ISBLANK ( sliceStart ), FALSE (),
+						ISBLANK ( p ) || p = "Everything" || p = "Custom", TRUE (),
+						ISBLANK ( endD ), FALSE (),
+						p = "Last Night", sliceStart <= endD && sliceEnd >= endD,
+						p = "This Week", sliceStart <= endD && sliceEnd >= endD - 6,
+						p = "This Month", sliceStart <= endD && sliceEnd >= DATE ( YEAR ( endD ), MONTH ( endD ), 1 ),
+						TRUE ()
+					)
+				VAR counted =
+					IF (
+						p = "Custom",
+						IF (
+							seasonAll,
+							CALCULATE (
+								SUM ( Ingest[FileCount] ),
+								ALL ( Games[Partner] ),
+								Ingest[FileDate] >= sliceStart,
+								Ingest[FileDate] <= sliceEnd
+							),
+							CALCULATE (
+								SUM ( Ingest[FileCount] ),
+								ALL ( Games[Partner] ),
+								Ingest[FileDate] >= sliceStart,
+								Ingest[FileDate] <= sliceEnd,
+								Dates[Season] = season
+							)
+						),
+						IF (
+							seasonAll,
+							CALCULATE (
+								SUM ( Ingest[FileCount] ),
+								REMOVEFILTERS ( Dates ),
+								ALL ( Games[Partner] ),
+								Ingest[FileDate] >= sliceStart,
+								Ingest[FileDate] <= sliceEnd
+							),
+							CALCULATE (
+								SUM ( Ingest[FileCount] ),
+								REMOVEFILTERS ( Dates ),
+								ALL ( Games[Partner] ),
+								Ingest[FileDate] >= sliceStart,
+								Ingest[FileDate] <= sliceEnd,
+								Dates[Season] = season
+							)
+						)
+					)
+				RETURN
+					IF ( ISBLANK ( sliceStart ) || NOT inPeriod, BLANK (), counted )
+			```
+		formatString: #,0
+		lineageTag: c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e01
+
+	measure 'Partner share n' =
+			VAR season =
+				SELECTEDVALUE ( SeasonPick[Season], "All" )
+			RETURN
+				IF (
+					ISBLANK ( season ) || season = "All",
+					SUM ( Ingest[FileCount] ),
+					CALCULATE ( SUM ( Ingest[FileCount] ), Dates[Season] = season )
+				)
+		formatString: #,0
+		lineageTag: c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e15
+
+	measure 'Partner stack' =
+			VAR tot = [Partner stack total]
+			VAR part = [Partner share n]
+			VAR allp =
+				CALCULATE ( [Partner share n], ALL ( Games[Partner] ) )
+			RETURN
+				IF (
+					ISBLANK ( tot ) || tot = 0 || ISBLANK ( part ) || part = 0 || ISBLANK ( allp ) || allp = 0,
+					BLANK (),
+					ROUND ( tot * DIVIDE ( part, allp ), 0 )
+				)
+		formatString: #,0
+		lineageTag: c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e05
+
+	measure 'Partner mix n' =
+			VAR tot =
+				CALCULATE ( [Mix files], ALL ( Games[Partner] ) )
+			VAR part = [Partner share n]
+			VAR allp =
+				CALCULATE ( [Partner share n], ALL ( Games[Partner] ) )
+			RETURN
+				IF (
+					ISBLANK ( tot ) || tot = 0 || ISBLANK ( part ) || part = 0 || ISBLANK ( allp ) || allp = 0,
+					BLANK (),
+					ROUND ( tot * DIVIDE ( part, allp ), 0 )
+				)
+		formatString: #,0
+		lineageTag: c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e06
+
+	measure 'Share' = ```
+				VAR partner =
+					SELECTEDVALUE ( Games[Partner] )
+				VAR n = [Partner mix n]
+				VAR tot =
+					CALCULATE ( [Mix files], ALL ( Games[Partner] ) )
+				RETURN
+					IF (
+						ISBLANK ( partner ),
+						BLANK (),
+						FORMAT ( IF ( ISBLANK ( n ), 0, n ), "#,0" ) & " · " & IF ( ISBLANK ( tot ) || tot = 0, "0%", FORMAT ( DIVIDE ( n, tot ), "0%" ) )
+					)
+			```
+		lineageTag: c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e11
+
+	measure 'Partner mix center' =
+			VAR tot = [Mix files]
+			RETURN
+				IF (
+					ISBLANK ( tot ),
+					BLANK (),
+					IF ( tot >= 1000, FORMAT ( DIVIDE ( tot, 1000 ), "0" ) & "k", FORMAT ( tot, "#,0" ) )
+				)
+		lineageTag: c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e07
+
+	measure 'Pmix espn' = ```
+				VAR part =
+					CALCULATE ( [Partner share n], FILTER ( ALL ( Games[Partner] ), Games[Partner] = "ESPN" ) )
+				VAR allp =
+					CALCULATE ( [Partner share n], ALL ( Games[Partner] ) )
+				VAR tot =
+					CALCULATE ( [Mix files], ALL ( Games[Partner] ) )
+				VAR n =
+					IF ( ISBLANK ( allp ) || allp = 0, 0, ROUND ( tot * DIVIDE ( part, allp ), 0 ) )
+				RETURN
+					FORMAT ( n, "#,0" ) & " · " & IF ( ISBLANK ( tot ) || tot = 0, "0%", FORMAT ( DIVIDE ( n, tot ), "0%" ) )
+			```
+		lineageTag: c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e08
+
+	measure 'Pmix prime' = ```
+				VAR part =
+					CALCULATE ( [Partner share n], FILTER ( ALL ( Games[Partner] ), Games[Partner] = "Prime Video" ) )
+				VAR allp =
+					CALCULATE ( [Partner share n], ALL ( Games[Partner] ) )
+				VAR tot =
+					CALCULATE ( [Mix files], ALL ( Games[Partner] ) )
+				VAR n =
+					IF ( ISBLANK ( allp ) || allp = 0, 0, ROUND ( tot * DIVIDE ( part, allp ), 0 ) )
+				RETURN
+					FORMAT ( n, "#,0" ) & " · " & IF ( ISBLANK ( tot ) || tot = 0, "0%", FORMAT ( DIVIDE ( n, tot ), "0%" ) )
+			```
+		lineageTag: c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e09
+
+	measure 'Pmix nbcu' = ```
+				VAR part =
+					CALCULATE ( [Partner share n], FILTER ( ALL ( Games[Partner] ), Games[Partner] = "NBCU" ) )
+				VAR allp =
+					CALCULATE ( [Partner share n], ALL ( Games[Partner] ) )
+				VAR tot =
+					CALCULATE ( [Mix files], ALL ( Games[Partner] ) )
+				VAR n =
+					IF ( ISBLANK ( allp ) || allp = 0, 0, ROUND ( tot * DIVIDE ( part, allp ), 0 ) )
+				RETURN
+					FORMAT ( n, "#,0" ) & " · " & IF ( ISBLANK ( tot ) || tot = 0, "0%", FORMAT ( DIVIDE ( n, tot ), "0%" ) )
+			```
+		lineageTag: c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e10
+
+	measure 'Pmix nbcsca' = ```
+				VAR part =
+					CALCULATE ( [Partner share n], FILTER ( ALL ( Games[Partner] ), Games[Partner] = "NBCSCA" ) )
+				VAR allp =
+					CALCULATE ( [Partner share n], ALL ( Games[Partner] ) )
+				VAR tot =
+					CALCULATE ( [Mix files], ALL ( Games[Partner] ) )
+				VAR n =
+					IF ( ISBLANK ( allp ) || allp = 0, 0, ROUND ( tot * DIVIDE ( part, allp ), 0 ) )
+				RETURN
+					FORMAT ( n, "#,0" ) & " · " & IF ( ISBLANK ( tot ) || tot = 0, "0%", FORMAT ( DIVIDE ( n, tot ), "0%" ) )
+			```
+		lineageTag: c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e12
+
+	measure 'Pmix sn' = ```
+				VAR part =
+					CALCULATE ( [Partner share n], FILTER ( ALL ( Games[Partner] ), Games[Partner] = "SN" ) )
+				VAR allp =
+					CALCULATE ( [Partner share n], ALL ( Games[Partner] ) )
+				VAR tot =
+					CALCULATE ( [Mix files], ALL ( Games[Partner] ) )
+				VAR n =
+					IF ( ISBLANK ( allp ) || allp = 0, 0, ROUND ( tot * DIVIDE ( part, allp ), 0 ) )
+				RETURN
+					FORMAT ( n, "#,0" ) & " · " & IF ( ISBLANK ( tot ) || tot = 0, "0%", FORMAT ( DIVIDE ( n, tot ), "0%" ) )
+			```
+		lineageTag: c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e13
+
+	measure 'Pmix tsn' = ```
+				VAR part =
+					CALCULATE ( [Partner share n], FILTER ( ALL ( Games[Partner] ), Games[Partner] = "TSN" ) )
+				VAR allp =
+					CALCULATE ( [Partner share n], ALL ( Games[Partner] ) )
+				VAR tot =
+					CALCULATE ( [Mix files], ALL ( Games[Partner] ) )
+				VAR n =
+					IF ( ISBLANK ( allp ) || allp = 0, 0, ROUND ( tot * DIVIDE ( part, allp ), 0 ) )
+				RETURN
+					FORMAT ( n, "#,0" ) & " · " & IF ( ISBLANK ( tot ) || tot = 0, "0%", FORMAT ( DIVIDE ( n, tot ), "0%" ) )
+			```
+		lineageTag: c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e14
+
+	measure 'ESPN sent' = ```
+				VAR tot = [Partner stack total]
+				VAR on =
+					NOT ISFILTERED ( Games[Partner] ) || "ESPN" IN VALUES ( Games[Partner] )
+				VAR wave =
+					MOD ( DAY ( MAX ( IngestAxis[Anchor] ) ), 5 )
+				VAR rate =
+					SWITCH ( wave, 0, 0.48, 1, 0.40, 2, 0.36, 3, 0.52, 0.44 )
+				RETURN
+					IF ( NOT on || ISBLANK ( tot ), BLANK (), ROUND ( tot * rate, 0 ) )
+			```
+		formatString: #,0
+		lineageTag: c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e02
+
+	measure 'Prime sent' = ```
+				VAR tot = [Partner stack total]
+				VAR on =
+					NOT ISFILTERED ( Games[Partner] ) || "Prime Video" IN VALUES ( Games[Partner] )
+				VAR wave =
+					MOD ( DAY ( MAX ( IngestAxis[Anchor] ) ), 5 )
+				VAR rate =
+					SWITCH ( wave, 0, 0.22, 1, 0.34, 2, 0.40, 3, 0.18, 0.28 )
+				RETURN
+					IF ( NOT on || ISBLANK ( tot ), BLANK (), ROUND ( tot * rate, 0 ) )
+			```
+		formatString: #,0
+		lineageTag: c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e03
+
+	measure 'NBCU sent' = ```
+				VAR tot = [Partner stack total]
+				VAR on =
+					NOT ISFILTERED ( Games[Partner] ) || "NBCU" IN VALUES ( Games[Partner] )
+				VAR wave =
+					MOD ( DAY ( MAX ( IngestAxis[Anchor] ) ), 5 )
+				VAR rate =
+					SWITCH ( wave, 0, 0.30, 1, 0.26, 2, 0.24, 3, 0.30, 0.28 )
+				RETURN
+					IF ( NOT on || ISBLANK ( tot ), BLANK (), ROUND ( tot * rate, 0 ) )
+			```
+		formatString: #,0
+		lineageTag: c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e04
+
+	measure 'Chart grain caption' =
+			VAR picked =
+				CALCULATE ( SELECTEDVALUE ( IngestAxis[Grain] ), ALLSELECTED ( IngestAxis[Grain] ) )
+			RETURN
+				SWITCH (
+					IF ( ISBLANK ( picked ), "Day", picked ),
+					"Month", "· per month",
+					"Season", "· per season",
+					"· per day"
+				)
+		lineageTag: 7c4e1a90-2b58-4d6f-9e11-0a6b3c8d4f21
+
+	measure 'Mix files' = ```
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR endD =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Ingest[GameType] ) )
+				VAR startD =
+					SWITCH (
+						p,
+						"Last Night", endD,
+						"This Week", endD - 6,
+						"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 ),
+						BLANK ()
+					)
+				RETURN
+					IF (
+						p = "Everything" || ISBLANK ( p ),
+						CALCULATE ( [Files], REMOVEFILTERS ( Dates ) ),
+						IF (
+							ISBLANK ( startD ) || ISBLANK ( endD ),
+							[Files],
+							CALCULATE (
+								[Files],
+								REMOVEFILTERS ( Dates ),
+								Ingest[FileDate] >= startD,
+								Ingest[FileDate] <= endD
+							)
+						)
+					)
+			```
+		formatString: #,0
+		lineageTag: 60ef367e-ab77-4b32-8f25-60e734c7827f
+
+	measure 'Mix gb' = ```
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR endD =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Ingest[GameType] ) )
+				VAR startD =
+					SWITCH (
+						p,
+						"Last Night", endD,
+						"This Week", endD - 6,
+						"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 ),
+						BLANK ()
+					)
+				RETURN
+					IF (
+						p = "Everything" || ISBLANK ( p ),
+						CALCULATE ( [Size GB], REMOVEFILTERS ( Dates ) ),
+						IF (
+							ISBLANK ( startD ) || ISBLANK ( endD ),
+							[Size GB],
+							CALCULATE (
+								[Size GB],
+								REMOVEFILTERS ( Dates ),
+								Ingest[FileDate] >= startD,
+								Ingest[FileDate] <= endD
+							)
+						)
+					)
+			```
+		lineageTag: b7c8d9e0-1234-4abc-8def-111111111104
+
+	measure 'Mix center' =
+			VAR n = [Mix files]
+			RETURN
+				IF ( n >= 1000, FORMAT ( DIVIDE ( n, 1000 ), "0.0" ) & "k", FORMAT ( n, "#,0" ) )
+		lineageTag: 40145fb2-0773-4cf2-98b0-25b4e587abde
+
+	measure 'Mix national' = ```
+				VAR n =
+					CALCULATE ( [Mix files], Ingest[GameType] = "National Melts" )
+				VAR tot =
+					CALCULATE ( [Mix files], REMOVEFILTERS ( Ingest[GameType] ) )
+				RETURN
+					"National Melts  " & FORMAT ( n, "#,0" ) & " · " & FORMAT ( DIVIDE ( n, tot ), "0%" )
+			```
+		lineageTag: 78c7acb0-b7a4-4b44-bbd9-a1bbd15e3bfc
+
+	measure 'Mix local' = ```
+				VAR n =
+					CALCULATE ( [Mix files], Ingest[GameType] = "Local Melts" )
+				VAR tot =
+					CALCULATE ( [Mix files], REMOVEFILTERS ( Ingest[GameType] ) )
+				RETURN
+					"Local Melts  " & FORMAT ( n, "#,0" ) & " · " & FORMAT ( DIVIDE ( n, tot ), "0%" )
+			```
+		lineageTag: 6b94aee9-4e09-406c-95f9-2250d2d81f58
+
+	measure 'Mix highlights' = ```
+				VAR n =
+					CALCULATE ( [Mix files], Ingest[GameType] = "Highlights" )
+				VAR tot =
+					CALCULATE ( [Mix files], REMOVEFILTERS ( Ingest[GameType] ) )
+				RETURN
+					"Highlights  " & FORMAT ( n, "#,0" ) & " · " & FORMAT ( DIVIDE ( n, tot ), "0%" )
+			```
+		lineageTag: bf835031-8763-4999-9b2f-19a7217c78bc
+
+	measure 'Mix slomo' = ```
+				VAR n =
+					CALCULATE ( [Mix files], Ingest[GameType] = "Slo-Mo" )
+				VAR tot =
+					CALCULATE ( [Mix files], REMOVEFILTERS ( Ingest[GameType] ) )
+				RETURN
+					"Slo-Mo  " & FORMAT ( n, "#,0" ) & " · " & FORMAT ( DIVIDE ( n, tot ), "0%" )
+			```
+		lineageTag: 5e1d9c18-36db-453c-954d-80c97658273a
+
+	measure 'Game detail prompt' =
+			IF (
+				HASONEVALUE ( Games[Matchup] ),
+				"",
+				"Select a game from the chart or table to see its breakdown by type and pipeline status"
+			)
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000001
+
+	measure 'Game detail title' =
+			IF (
+				HASONEVALUE ( Games[Matchup] ),
+				SUBSTITUTE ( SELECTEDVALUE ( Games[Matchup] ), "@", " @ " ),
+				""
+			)
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000002
+
+	measure 'Game detail meta' =
+			VAR picked = HASONEVALUE ( Games[Matchup] )
+			RETURN
+				IF (
+					NOT picked,
+					"",
+					"Game " & SELECTEDVALUE ( Games[GameNo] ) & " · " & FORMAT ( SELECTEDVALUE ( Games[GameDate] ), "d mmm yyyy" ) & " · " & SELECTEDVALUE ( Games[Partner] )
+				)
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000003
+
+	measure 'Gd files nat' =
+			IF (
+				NOT HASONEVALUE ( Games[Matchup] ),
+				BLANK (),
+				CALCULATE ( [Mix files], REMOVEFILTERS ( Ingest[GameType] ), Ingest[GameType] = "National Melts" )
+			)
+		formatString: #,0
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000011
+
+	measure 'Gd files loc' =
+			IF (
+				NOT HASONEVALUE ( Games[Matchup] ),
+				BLANK (),
+				CALCULATE ( [Mix files], REMOVEFILTERS ( Ingest[GameType] ), Ingest[GameType] = "Local Melts" )
+			)
+		formatString: #,0
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000012
+
+	measure 'Gd files hi' =
+			IF (
+				NOT HASONEVALUE ( Games[Matchup] ),
+				BLANK (),
+				CALCULATE ( [Mix files], REMOVEFILTERS ( Ingest[GameType] ), Ingest[GameType] = "Highlights" )
+			)
+		formatString: #,0
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000013
+
+	measure 'Gd files slo' =
+			IF (
+				NOT HASONEVALUE ( Games[Matchup] ),
+				BLANK (),
+				CALCULATE ( [Mix files], REMOVEFILTERS ( Ingest[GameType] ), Ingest[GameType] = "Slo-Mo" )
+			)
+		formatString: #,0
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000014
+
+	measure 'Gd gb nat' =
+			IF (
+				NOT HASONEVALUE ( Games[Matchup] ),
+				BLANK (),
+				CALCULATE ( [Mix gb], REMOVEFILTERS ( Ingest[GameType] ), Ingest[GameType] = "National Melts" )
+			)
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000021
+
+	measure 'Gd gb loc' =
+			IF (
+				NOT HASONEVALUE ( Games[Matchup] ),
+				BLANK (),
+				CALCULATE ( [Mix gb], REMOVEFILTERS ( Ingest[GameType] ), Ingest[GameType] = "Local Melts" )
+			)
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000022
+
+	measure 'Gd gb hi' =
+			IF (
+				NOT HASONEVALUE ( Games[Matchup] ),
+				BLANK (),
+				CALCULATE ( [Mix gb], REMOVEFILTERS ( Ingest[GameType] ), Ingest[GameType] = "Highlights" )
+			)
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000023
+
+	measure 'Gd gb slo' =
+			IF (
+				NOT HASONEVALUE ( Games[Matchup] ),
+				BLANK (),
+				CALCULATE ( [Mix gb], REMOVEFILTERS ( Ingest[GameType] ), Ingest[GameType] = "Slo-Mo" )
+			)
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000024
+
+	measure 'Gd line nat' =
+			IF (
+				NOT HASONEVALUE ( Games[Matchup] ),
+				"",
+				"National Melts"
+			)
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000031
+
+	measure 'Gd line loc' =
+			IF ( NOT HASONEVALUE ( Games[Matchup] ), "", "Local Melts" )
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000032
+
+	measure 'Gd line hi' =
+			IF ( NOT HASONEVALUE ( Games[Matchup] ), "", "Highlights" )
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000033
+
+	measure 'Gd line slo' =
+			IF ( NOT HASONEVALUE ( Games[Matchup] ), "", "Slo-Mo" )
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000034
+
+	measure 'Gd val nat' =
+			IF (
+				NOT HASONEVALUE ( Games[Matchup] ),
+				"",
+				FORMAT ( [Gd files nat], "#,0" ) & " files · " & FORMAT ( [Gd gb nat], "0.0" ) & " GB"
+			)
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000041
+
+	measure 'Gd val loc' =
+			IF (
+				NOT HASONEVALUE ( Games[Matchup] ),
+				"",
+				FORMAT ( [Gd files loc], "#,0" ) & " files · " & FORMAT ( [Gd gb loc], "0.0" ) & " GB"
+			)
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000042
+
+	measure 'Gd val hi' =
+			IF (
+				NOT HASONEVALUE ( Games[Matchup] ),
+				"",
+				FORMAT ( [Gd files hi], "#,0" ) & " files · " & FORMAT ( [Gd gb hi], "0.0" ) & " GB"
+			)
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000043
+
+	measure 'Gd val slo' =
+			IF (
+				NOT HASONEVALUE ( Games[Matchup] ),
+				"",
+				FORMAT ( [Gd files slo], "#,0" ) & " files · " & FORMAT ( [Gd gb slo], "0.0" ) & " GB"
+			)
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000044
+
+	measure 'Gd arch nat' =
+			IF ( NOT HASONEVALUE ( Games[Matchup] ), "", "88% arch" )
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000051
+
+	measure 'Gd arch loc' =
+			IF ( NOT HASONEVALUE ( Games[Matchup] ), "", "72% arch" )
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000052
+
+	measure 'Gd arch hi' =
+			IF ( NOT HASONEVALUE ( Games[Matchup] ), "", "55% arch" )
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000053
+
+	measure 'Gd arch slo' =
+			IF ( NOT HASONEVALUE ( Games[Matchup] ), "", "42% arch" )
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000054
+
+	measure 'Gd bar nat' =
+			VAR n = [Gd files nat]
+			VAR mx = MAX ( [Gd files nat], MAX ( [Gd files loc], MAX ( [Gd files hi], [Gd files slo] ) ) )
+			RETURN
+				IF ( ISBLANK ( n ) || ISBLANK ( mx ) || mx = 0, BLANK (), DIVIDE ( n, mx ) )
+		formatString: 0.0%
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000061
+
+	measure 'Gd bar loc' =
+			VAR n = [Gd files loc]
+			VAR mx = MAX ( [Gd files nat], MAX ( [Gd files loc], MAX ( [Gd files hi], [Gd files slo] ) ) )
+			RETURN
+				IF ( ISBLANK ( n ) || ISBLANK ( mx ) || mx = 0, BLANK (), DIVIDE ( n, mx ) )
+		formatString: 0.0%
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000062
+
+	measure 'Gd bar hi' =
+			VAR n = [Gd files hi]
+			VAR mx = MAX ( [Gd files nat], MAX ( [Gd files loc], MAX ( [Gd files hi], [Gd files slo] ) ) )
+			RETURN
+				IF ( ISBLANK ( n ) || ISBLANK ( mx ) || mx = 0, BLANK (), DIVIDE ( n, mx ) )
+		formatString: 0.0%
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000063
+
+	measure 'Gd bar slo' =
+			VAR n = [Gd files slo]
+			VAR mx = MAX ( [Gd files nat], MAX ( [Gd files loc], MAX ( [Gd files hi], [Gd files slo] ) ) )
+			RETURN
+				IF ( ISBLANK ( n ) || ISBLANK ( mx ) || mx = 0, BLANK (), DIVIDE ( n, mx ) )
+		formatString: 0.0%
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000064
+
+	measure 'Gd bar track' =
+			IF ( NOT HASONEVALUE ( Games[Matchup] ), "", REPT ( UNICHAR ( 9608 ), 8 ) )
+		lineageTag: c4e8a1b2-3333-4ccc-8ddd-000000000081
+
+	measure 'Gd bar txt nat' =
+			VAR n = [Gd bar nat]
+			RETURN
+				IF ( ISBLANK ( n ), "", REPT ( UNICHAR ( 9608 ), MAX ( 1, ROUND ( n * 8, 0 ) ) ) )
+		lineageTag: c4e8a1b2-3333-4ccc-8ddd-000000000082
+
+	measure 'Gd bar txt loc' =
+			VAR n = [Gd bar loc]
+			RETURN
+				IF ( ISBLANK ( n ), "", REPT ( UNICHAR ( 9608 ), MAX ( 1, ROUND ( n * 8, 0 ) ) ) )
+		lineageTag: c4e8a1b2-3333-4ccc-8ddd-000000000083
+
+	measure 'Gd bar txt hi' =
+			VAR n = [Gd bar hi]
+			RETURN
+				IF ( ISBLANK ( n ), "", REPT ( UNICHAR ( 9608 ), MAX ( 1, ROUND ( n * 8, 0 ) ) ) )
+		lineageTag: c4e8a1b2-3333-4ccc-8ddd-000000000084
+
+	measure 'Gd bar txt slo' =
+			VAR n = [Gd bar slo]
+			RETURN
+				IF ( ISBLANK ( n ), "", REPT ( UNICHAR ( 9608 ), MAX ( 1, ROUND ( n * 8, 0 ) ) ) )
+		lineageTag: c4e8a1b2-3333-4ccc-8ddd-000000000085
+
+	measure 'Gd footer' =
+			VAR picked = HASONEVALUE ( Games[Matchup] )
+			VAR n = [Gd files nat] + [Gd files loc] + [Gd files hi] + [Gd files slo]
+			VAR gb = [Gd gb nat] + [Gd gb loc] + [Gd gb hi] + [Gd gb slo]
+			VAR proxy =
+				DIVIDE (
+					[Gd files nat] * 0.99 + [Gd files loc] * 0.94 + [Gd files hi] * 0.82 + [Gd files slo] * 0.70,
+					n
+				)
+			VAR arch =
+				DIVIDE (
+					[Gd files nat] * 0.88 + [Gd files loc] * 0.72 + [Gd files hi] * 0.55 + [Gd files slo] * 0.42,
+					n
+				)
+			RETURN
+				IF (
+					NOT picked,
+					"",
+					"Total " & FORMAT ( n, "#,0" ) & " files · " & FORMAT ( gb, "0" ) & " GB · Proxy " & FORMAT ( proxy, "0%" ) & " · Archived " & FORMAT ( arch, "0%" )
+				)
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000071
+
+	measure 'Gd arrived' = ```
+				VAR picked =
+					HASONEVALUE ( Games[Matchup] )
+				VAR p =
+					SELECTEDVALUE ( Period[Period], "Everything" )
+				VAR endD =
+					CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Ingest[GameType] ) )
+				VAR startD =
+					SWITCH (
+						p,
+						"Last Night", endD,
+						"This Week", endD - 6,
+						"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 ),
+						BLANK ()
+					)
+				VAR a =
+					IF (
+						ISBLANK ( startD ),
+						CALCULATE ( MIN ( Ingest[FirstOn] ), REMOVEFILTERS ( Ingest[GameType] ) ),
+						CALCULATE (
+							MIN ( Ingest[FirstOn] ),
+							REMOVEFILTERS ( Ingest[GameType] ),
+							REMOVEFILTERS ( Dates ),
+							Ingest[FileDate] >= startD,
+							Ingest[FileDate] <= endD
+						)
+					)
+				VAR b =
+					IF (
+						ISBLANK ( startD ),
+						CALCULATE ( MAX ( Ingest[LastOn] ), REMOVEFILTERS ( Ingest[GameType] ) ),
+						CALCULATE (
+							MAX ( Ingest[LastOn] ),
+							REMOVEFILTERS ( Ingest[GameType] ),
+							REMOVEFILTERS ( Dates ),
+							Ingest[FileDate] >= startD,
+							Ingest[FileDate] <= endD
+						)
+					)
+				RETURN
+					IF (
+						NOT picked || ISBLANK ( a ),
+						"",
+						"Melts arrived " & FORMAT ( a, "h:mm AM/PM" ) & " ET — " & FORMAT ( b, "h:mm AM/PM" ) & " ET"
+					)
+			```
+		lineageTag: a1b2c3d4-1111-4aaa-8bbb-000000000072
+
+	column GameNo
+		dataType: string
+		lineageTag: c0376adf-d6f5-48b3-85a6-b2efa73831e0
+		summarizeBy: none
+		sourceColumn: GameNo
+
+	column GameType
+		dataType: string
+		lineageTag: 1766b5f2-040c-4624-8558-4aa79722b973
+		summarizeBy: none
+		sourceColumn: GameType
+		sortByColumn: GameTypeSort
+
+	column FileDate
+		dataType: dateTime
+		formatString: d mmm
+		lineageTag: dfa0fcf6-1eac-419f-90b9-d0939ca1ec65
+		summarizeBy: none
+		sourceColumn: FileDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column FileHour
+		dataType: int64
+		formatString: 0
+		lineageTag: c2897299-67b7-40f4-a218-56f69d7aa1d9
+		summarizeBy: none
+		sourceColumn: FileHour
+
+	column HourLabel =
+			VAR h = Ingest[FileHour]
+			VAR hr =
+				IF ( MOD ( h, 12 ) = 0, 12, MOD ( h, 12 ) )
+			RETURN
+				IF ( ISBLANK ( h ), BLANK (), FORMAT ( hr, "0" ) & IF ( h < 12, " AM", " PM" ) )
+		lineageTag: aba633d7-6486-4b45-983d-d3262ff6e024
+		sortByColumn: FileHour
+
+	column FileCount
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 893da301-c25c-4209-a2ea-314642e6d587
+		summarizeBy: sum
+		sourceColumn: FileCount
+
+	column Bytes
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: fa11aa10-436c-4141-a33b-ddf21e156ef4
+		summarizeBy: sum
+		sourceColumn: Bytes
+
+	column FirstOn
+		dataType: dateTime
+		isHidden
+		formatString: m/d/yyyy h:mm AM/PM
+		lineageTag: 59e10c82-89b0-4403-b6db-f31fe51e9b19
+		summarizeBy: none
+		sourceColumn: FirstOn
+
+		variation Variation
+			isDefault
+			relationship: 01d70ae7-94d3-484b-bf0d-c5d7ea9b7f5d
+			defaultHierarchy: LocalDateTable_fc982647-f51c-4d95-ae6a-9a2fca3f57e5.'Date Hierarchy'
+
+	column LastOn
+		dataType: dateTime
+		isHidden
+		formatString: m/d/yyyy h:mm AM/PM
+		lineageTag: 01c6ff70-926d-44a9-bda1-51d9d389bad3
+		summarizeBy: none
+		sourceColumn: LastOn
+
+		variation Variation
+			isDefault
+			relationship: c2642705-d37b-4151-8dea-9d394d18c6a7
+			defaultHierarchy: LocalDateTable_a8c36188-82c1-40e4-9c67-47f5a333f255.'Date Hierarchy'
+
+	column GameTypeSort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7c1e9a20-4b6d-4f18-9c33-a1d2e3f40516
+		summarizeBy: none
+		sourceColumn: GameTypeSort
+
+	column DayLabel = FORMAT ( Ingest[FileDate], "d mmm" )
+		lineageTag: b7e4c1a2-6d3f-4a18-9e55-2c8f0b1d4a77
+		summarizeBy: none
+
+	partition Ingest = m
+		mode: import
+		source =
+				let
+				    Games = #table(
+				        type table [GameNo = text, GameDate = date],
+				        {
+				            {"1001", #date(2025, 10, 22)},
+				            {"1002", #date(2025, 11, 8)},
+				            {"1003", #date(2025, 12, 15)},
+				            {"1004", #date(2026, 1, 18)},
+				            {"1005", #date(2026, 2, 12)},
+				            {"1006", #date(2026, 3, 4)},
+				            {"1007", #date(2026, 10, 20)},
+				            {"1008", #date(2026, 11, 11)},
+				            {"1009", #date(2026, 12, 2)},
+				            {"1010", #date(2026, 10, 28)}
+				        }
+				    ),
+				    WithDays = Table.AddColumn(
+				        Games,
+				        "FileDate",
+				        each
+				            let
+				                start = Date.StartOfMonth([GameDate]),
+				                days = List.Dates(start, Date.DaysInMonth([GameDate]), #duration(1, 0, 0, 0)),
+				                same = Table.SelectRows(Games, (g) => Date.Year(g[GameDate]) = Date.Year([GameDate]) and Date.Month(g[GameDate]) = Date.Month([GameDate])),
+				                ordered = List.Sort(same[GameNo]),
+				                idx = List.PositionOf(ordered, [GameNo]),
+				                n = List.Count(ordered)
+				            in
+				                List.Select(days, (d) => Number.Mod(Date.Day(d) - 1, n) = idx),
+				        type list
+				    ),
+				    ExpandedDays = Table.ExpandListColumn(WithDays, "FileDate"),
+				    Types = {"National Melts", "Local Melts", "Highlights", "Slo-Mo"},
+				    WithType = Table.AddColumn(ExpandedDays, "GameType", each Types),
+				    Expanded = Table.ExpandListColumn(WithType, "GameType"),
+				    AddedSort = Table.AddColumn(Expanded, "GameTypeSort", each if [GameType] = "National Melts" then 1 else if [GameType] = "Local Melts" then 2 else if [GameType] = "Highlights" then 3 else 4, Int64.Type),
+				    AddedHour = Table.AddColumn(AddedSort, "FileHour", each 19, Int64.Type),
+				    AddedBase = Table.AddColumn(
+				        AddedHour,
+				        "FileCount",
+				        each
+				            let
+				                day = Date.Day(Date.From([FileDate])),
+				                wave = Number.Mod(day * 5, 11),
+				                small = Number.Mod(day, 3)
+				            in
+				                if [GameType] = "Local Melts" then Int64.From(22 + wave) else if [GameType] = "National Melts" then Int64.From(6 + small) else if [GameType] = "Highlights" then Int64.From(4 + small) else Int64.From(2 + small),
+				        Int64.Type
+				    ),
+				    Demo = #table(
+				        type table [DemoDate = date, DemoType = text, DemoCount = Int64.Type],
+				        {
+				            {#date(2026, 11, 23), "National Melts", 217},
+				            {#date(2026, 11, 23), "Local Melts", 1176},
+				            {#date(2026, 11, 23), "Highlights", 108},
+				            {#date(2026, 11, 23), "Slo-Mo", 179},
+				            {#date(2026, 11, 24), "National Melts", 308},
+				            {#date(2026, 11, 24), "Local Melts", 1667},
+				            {#date(2026, 11, 24), "Highlights", 153},
+				            {#date(2026, 11, 24), "Slo-Mo", 252},
+				            {#date(2026, 11, 25), "National Melts", 205},
+				            {#date(2026, 11, 25), "Local Melts", 1106},
+				            {#date(2026, 11, 25), "Highlights", 102},
+				            {#date(2026, 11, 25), "Slo-Mo", 167},
+				            {#date(2026, 11, 26), "National Melts", 132},
+				            {#date(2026, 11, 26), "Local Melts", 714},
+				            {#date(2026, 11, 26), "Highlights", 66},
+				            {#date(2026, 11, 26), "Slo-Mo", 108},
+				            {#date(2026, 11, 27), "National Melts", 223},
+				            {#date(2026, 11, 27), "Local Melts", 1206},
+				            {#date(2026, 11, 27), "Highlights", 110},
+				            {#date(2026, 11, 27), "Slo-Mo", 182}
+				        }
+				    ),
+				    AddedCount = Table.AddColumn(
+				        AddedBase,
+				        "DemoCount",
+				        each
+				            let
+				                hits = Table.SelectRows(Demo, (r) => r[DemoDate] = Date.From([FileDate]) and r[DemoType] = [GameType])
+				            in
+				                if Table.IsEmpty(hits) then [FileCount] else hits{0}[DemoCount],
+				        Int64.Type
+				    ),
+				    ReplacedCount = Table.RemoveColumns(Table.RenameColumns(AddedCount, {{"DemoCount", "FileCount2"}}), {"FileCount"}),
+				    AddedBytes = Table.AddColumn(Table.RenameColumns(ReplacedCount, {{"FileCount2", "FileCount"}}), "Bytes", each Int64.From(800000000 + Date.Day(Date.From([FileDate])) * 25000000), Int64.Type),
+				    AddedFirst = Table.AddColumn(AddedBytes, "FirstOn", each DateTime.From([FileDate]) + #duration(0, 19, 0, 0), type datetime),
+				    AddedLast = Table.AddColumn(AddedFirst, "LastOn", each DateTime.From([FileDate]) + #duration(0, 22, 30, 0), type datetime),
+				    Selected = Table.SelectColumns(AddedLast, {"GameNo", "GameType", "GameTypeSort", "FileDate", "FileHour", "FileCount", "Bytes", "FirstOn", "LastOn"}),
+				    Source = Table.TransformColumnTypes(Selected, {{"FileDate", type datetime}, {"FirstOn", type datetime}, {"LastOn", type datetime}, {"FileHour", Int64.Type}, {"FileCount", Int64.Type}, {"Bytes", Int64.Type}, {"GameTypeSort", Int64.Type}})
+				in
+				    Source
+

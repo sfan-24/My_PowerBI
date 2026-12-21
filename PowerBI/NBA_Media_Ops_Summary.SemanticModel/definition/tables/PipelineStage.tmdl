@@ -1,0 +1,26 @@
+table PipelineStage
+	lineageTag: b5d9f2a3-8c40-4fc4-d700-2d7a1c3e5f19
+
+	column Stage
+		dataType: string
+		lineageTag: c6e0a3b4-9d51-4ad5-e811-3e8b2d4f6a10
+		summarizeBy: none
+		sourceColumn: Stage
+		sortByColumn: Sort
+
+	column Sort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d7f1b4c5-0e62-4be6-f922-4f9c3e5a7b21
+		summarizeBy: none
+		sourceColumn: Sort
+
+	partition PipelineStage = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows({{"ING – Ingested", 1}, {"Proxy – Proxy generated", 2}, {"Arch – Archived", 3}}, {"Stage", "Sort"}),
+				    Typed = Table.TransformColumnTypes(Source, {{"Stage", type text}, {"Sort", Int64.Type}})
+				in
+				    Typed

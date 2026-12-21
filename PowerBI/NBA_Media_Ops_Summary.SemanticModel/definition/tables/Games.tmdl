@@ -1,0 +1,83 @@
+table Games
+	lineageTag: 3c7ab78e-176a-4c8e-bc2a-bdd8b7090bab
+
+	column GameNo
+		dataType: string
+		isKey
+		lineageTag: 11ebe225-019f-423e-9470-e132708503c0
+		summarizeBy: none
+		sourceColumn: GameNo
+
+	column AwayTeam
+		dataType: string
+		lineageTag: 1b757bcd-621f-4a1d-9426-8463ab86d654
+		summarizeBy: none
+		sourceColumn: AwayTeam
+
+	column HomeTeam
+		dataType: string
+		lineageTag: 7b25c269-5087-428a-bfc9-c55a534ba90c
+		summarizeBy: none
+		sourceColumn: HomeTeam
+
+	column Partner
+		dataType: string
+		lineageTag: d3ae30a3-f2c5-416f-b632-1b90943e65e5
+		summarizeBy: none
+		sourceColumn: Partner
+
+	column Matchup
+		dataType: string
+		lineageTag: 6f9f63b8-eab5-4627-89a9-74a4592afc85
+		summarizeBy: none
+		sourceColumn: Matchup
+		sortByColumn: GameDate
+
+	column MatchupLabel = SUBSTITUTE ( Games[Matchup], "@", " @ " )
+		lineageTag: b7c8d9e0-1234-4abc-8def-111111111101
+		summarizeBy: none
+		sortByColumn: GameDate
+
+	column GameDate
+		dataType: dateTime
+		formatString: d mmm yyyy
+		lineageTag: 11d30fd1-1cf2-41b6-9457-898d4d3118e7
+		summarizeBy: none
+		sourceColumn: GameDate
+
+		variation Variation
+			isDefault
+			relationship: d5305713-3499-4004-8d33-c9fe1c7eaadf
+			defaultHierarchy: LocalDateTable_6eb0fa9e-044c-447f-9ea4-4326ee8e740b.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Games = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [
+				            GameNo = text,
+				            AwayTeam = text,
+				            HomeTeam = text,
+				            Partner = text,
+				            Matchup = text,
+				            GameDate = date
+				        ],
+				        {
+				            {"1001", "BOS", "LAL", "ESPN", "BOS@LAL", #date(2025, 10, 22)},
+				            {"1002", "NYK", "GSW", "Prime Video", "NYK@GSW", #date(2025, 11, 8)},
+				            {"1003", "CHI", "MIA", "NBCU", "CHI@MIA", #date(2025, 12, 15)},
+				            {"1004", "DEN", "DAL", "ESPN", "DEN@DAL", #date(2026, 1, 18)},
+				            {"1005", "GSW", "LAL", "Prime Video", "GSW@LAL", #date(2026, 2, 12)},
+				            {"1006", "MIA", "BOS", "NBCU", "MIA@BOS", #date(2026, 3, 4)},
+				            {"1007", "LAL", "NYK", "TSN", "LAL@NYK", #date(2026, 10, 20)},
+				            {"1008", "DAL", "CHI", "SN", "DAL@CHI", #date(2026, 11, 11)},
+				            {"1009", "BOS", "DEN", "NBCSCA", "BOS@DEN", #date(2026, 12, 2)},
+				            {"1010", "DEN", "LAL", "ESPN", "DEN@LAL", #date(2026, 10, 28)}
+				        }
+				    )
+				in
+				    Source
+

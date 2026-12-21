@@ -1,0 +1,567 @@
+table Logins
+	lineageTag: b18e6c94-2de2-499f-b48d-e7f5345feec6
+
+	measure 'User logins' = ```
+			VAR season =
+				SELECTEDVALUE ( SeasonPick[Season], "All" )
+			VAR seasonAll =
+				season = "All" || ISBLANK ( season )
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR latest =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			VAR endD =
+				DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+			VAR winStart =
+				SWITCH (
+					p,
+					"Last Night", endD,
+					"This Week", endD - 6,
+					"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				)
+			VAR periodOn =
+				NOT ISBLANK ( endD )
+					&& ( p = "Last Night" || p = "This Week" || p = "This Month" )
+			RETURN
+				IF (
+					periodOn,
+					IF (
+						seasonAll,
+						CALCULATE ( SUM ( Logins[LoginCount] ), REMOVEFILTERS ( Dates ), Dates[Date] >= winStart, Dates[Date] <= endD ),
+						CALCULATE ( SUM ( Logins[LoginCount] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Dates[Date] >= winStart, Dates[Date] <= endD )
+					),
+					IF (
+						p = "Everything" || ISBLANK ( p ),
+						IF (
+							seasonAll,
+							CALCULATE ( SUM ( Logins[LoginCount] ), REMOVEFILTERS ( Dates ) ),
+							CALCULATE ( SUM ( Logins[LoginCount] ), REMOVEFILTERS ( Dates ), Dates[Season] = season )
+						),
+						IF (
+							seasonAll,
+							SUM ( Logins[LoginCount] ),
+							CALCULATE ( SUM ( Logins[LoginCount] ), Dates[Season] = season )
+						)
+					)
+				)
+		```
+		formatString: #,0
+
+	measure 'Active days' = ```
+			VAR season =
+				SELECTEDVALUE ( SeasonPick[Season], "All" )
+			VAR seasonAll =
+				season = "All" || ISBLANK ( season )
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR latest =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			VAR endD =
+				DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+			VAR winStart =
+				SWITCH (
+					p,
+					"Last Night", endD,
+					"This Week", endD - 6,
+					"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				)
+			VAR periodOn =
+				NOT ISBLANK ( endD )
+					&& ( p = "Last Night" || p = "This Week" || p = "This Month" )
+			RETURN
+				IF (
+					periodOn,
+					IF (
+						seasonAll,
+						CALCULATE ( DISTINCTCOUNT ( Logins[LoginDate] ), REMOVEFILTERS ( Dates ), Dates[Date] >= winStart, Dates[Date] <= endD ),
+						CALCULATE ( DISTINCTCOUNT ( Logins[LoginDate] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Dates[Date] >= winStart, Dates[Date] <= endD )
+					),
+					IF (
+						p = "Everything" || ISBLANK ( p ),
+						IF (
+							seasonAll,
+							CALCULATE ( DISTINCTCOUNT ( Logins[LoginDate] ), REMOVEFILTERS ( Dates ) ),
+							CALCULATE ( DISTINCTCOUNT ( Logins[LoginDate] ), REMOVEFILTERS ( Dates ), Dates[Season] = season )
+						),
+						IF (
+							seasonAll,
+							DISTINCTCOUNT ( Logins[LoginDate] ),
+							CALCULATE ( DISTINCTCOUNT ( Logins[LoginDate] ), Dates[Season] = season )
+						)
+					)
+				)
+		```
+		formatString: #,0
+		lineageTag: c223fce3-0ee5-4035-a0a6-6392cd52565d
+
+	measure 'Avg session text' = ```
+			VAR season =
+				SELECTEDVALUE ( SeasonPick[Season], "All" )
+			VAR seasonAll =
+				season = "All" || ISBLANK ( season )
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR latest =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			VAR endD =
+				DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+			VAR winStart =
+				SWITCH (
+					p,
+					"Last Night", endD,
+					"This Week", endD - 6,
+					"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				)
+			VAR periodOn =
+				NOT ISBLANK ( endD )
+					&& ( p = "Last Night" || p = "This Week" || p = "This Month" )
+			VAR mins =
+				IF (
+					periodOn,
+					IF (
+						seasonAll,
+						CALCULATE ( AVERAGE ( Logins[SessionMinutes] ), REMOVEFILTERS ( Dates ), Dates[Date] >= winStart, Dates[Date] <= endD ),
+						CALCULATE ( AVERAGE ( Logins[SessionMinutes] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Dates[Date] >= winStart, Dates[Date] <= endD )
+					),
+					IF (
+						p = "Everything" || ISBLANK ( p ),
+						IF (
+							seasonAll,
+							CALCULATE ( AVERAGE ( Logins[SessionMinutes] ), REMOVEFILTERS ( Dates ) ),
+							CALCULATE ( AVERAGE ( Logins[SessionMinutes] ), REMOVEFILTERS ( Dates ), Dates[Season] = season )
+						),
+						IF (
+							seasonAll,
+							AVERAGE ( Logins[SessionMinutes] ),
+							CALCULATE ( AVERAGE ( Logins[SessionMinutes] ), Dates[Season] = season )
+						)
+					)
+				)
+			RETURN
+				IF ( ISBLANK ( mins ), BLANK (), FORMAT ( mins, "0" ) & " min" )
+		```
+
+	measure 'Last login' = ```
+			VAR season =
+				SELECTEDVALUE ( SeasonPick[Season], "All" )
+			VAR seasonAll =
+				season = "All" || ISBLANK ( season )
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR latest =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			VAR endD =
+				DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+			VAR winStart =
+				SWITCH (
+					p,
+					"Last Night", endD,
+					"This Week", endD - 6,
+					"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				)
+			VAR periodOn =
+				NOT ISBLANK ( endD )
+					&& ( p = "Last Night" || p = "This Week" || p = "This Month" )
+			VAR d =
+				IF (
+					periodOn,
+					IF (
+						seasonAll,
+						CALCULATE ( MAX ( Logins[LoginDate] ), REMOVEFILTERS ( Dates ), Dates[Date] >= winStart, Dates[Date] <= endD ),
+						CALCULATE ( MAX ( Logins[LoginDate] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Dates[Date] >= winStart, Dates[Date] <= endD )
+					),
+					IF (
+						p = "Everything" || ISBLANK ( p ),
+						IF (
+							seasonAll,
+							CALCULATE ( MAX ( Logins[LoginDate] ), REMOVEFILTERS ( Dates ) ),
+							CALCULATE ( MAX ( Logins[LoginDate] ), REMOVEFILTERS ( Dates ), Dates[Season] = season )
+						),
+						IF (
+							seasonAll,
+							MAX ( Logins[LoginDate] ),
+							CALCULATE ( MAX ( Logins[LoginDate] ), Dates[Season] = season )
+						)
+					)
+				)
+			RETURN
+				IF ( ISBLANK ( d ), BLANK (), FORMAT ( d, "d mmm yyyy" ) )
+		```
+
+	measure 'User status' =
+			IF ( ISBLANK ( [User logins] ) || [User logins] = 0, "Inactive", "Active" )
+
+	measure 'Chart active users' = ```
+			VAR anchor =
+				MAX ( ChartAxis[Anchor] )
+			VAR rowGrain =
+				SELECTEDVALUE ( ChartAxis[Grain], "Day" )
+			VAR picked =
+				CALCULATE ( SELECTEDVALUE ( ChartAxis[Grain] ), ALLSELECTED ( ChartAxis ) )
+			VAR grain =
+				IF ( ISBLANK ( picked ), "Day", picked )
+			VAR season =
+				SELECTEDVALUE ( SeasonPick[Season], "All" )
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR latest =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ), REMOVEFILTERS ( ChartAxis ) )
+			VAR endD =
+				DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+			VAR winStart =
+				SWITCH (
+					p,
+					"Last Night", endD,
+					"This Week", endD - 6,
+					"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				)
+			VAR periodOn =
+				NOT ISBLANK ( endD )
+					&& ( p = "Last Night" || p = "This Week" || p = "This Month" )
+			VAR dayStart =
+				DATE ( YEAR ( anchor ), MONTH ( anchor ), DAY ( anchor ) )
+			VAR monthStart =
+				DATE ( YEAR ( anchor ), MONTH ( anchor ), 1 )
+			VAR sliceStart =
+				IF ( grain = "Month", monthStart, dayStart )
+			VAR sliceEnd =
+				IF ( grain = "Month", EOMONTH ( monthStart, 0 ), dayStart )
+			VAR fromD =
+				IF ( periodOn, MAX ( sliceStart, winStart ), sliceStart )
+			VAR toD =
+				IF ( periodOn, MIN ( sliceEnd, endD ), sliceEnd )
+			VAR filtered =
+				periodOn
+					|| p = "Custom"
+					|| grain = "Month"
+					|| ISFILTERED ( Dates[Month] )
+					|| ISFILTERED ( AppUsers[UserName] )
+					|| NOT ( season = "All" || ISBLANK ( season ) )
+			VAR real =
+				IF (
+					periodOn && fromD > toD,
+					BLANK (),
+					IF (
+						p = "Custom",
+						CALCULATE (
+							[Active users],
+							REMOVEFILTERS ( ChartAxis ),
+							Dates[Date] >= fromD,
+							Dates[Date] <= toD
+						),
+						CALCULATE (
+							[Active users],
+							REMOVEFILTERS ( ChartAxis ),
+							REMOVEFILTERS ( Dates ),
+							Dates[Date] >= fromD,
+							Dates[Date] <= toD
+						)
+					)
+				)
+			RETURN
+				IF (
+					rowGrain <> grain,
+					BLANK (),
+					IF (
+					filtered,
+					real,
+					SWITCH (
+						dayStart,
+						DATE ( 2026, 11, 23 ), 34,
+						DATE ( 2026, 11, 24 ), 38,
+						DATE ( 2026, 11, 25 ), 35,
+						DATE ( 2026, 11, 26 ), 39,
+						DATE ( 2026, 11, 27 ), 26
+					)
+					)
+				)
+		```
+		formatString: #,0
+
+	measure 'Chart logins' = ```
+			VAR anchor =
+				MAX ( ChartAxis[Anchor] )
+			VAR rowGrain =
+				SELECTEDVALUE ( ChartAxis[Grain], "Day" )
+			VAR picked =
+				CALCULATE ( SELECTEDVALUE ( ChartAxis[Grain] ), ALLSELECTED ( ChartAxis ) )
+			VAR grain =
+				IF ( ISBLANK ( picked ), "Day", picked )
+			VAR season =
+				SELECTEDVALUE ( SeasonPick[Season], "All" )
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR latest =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ), REMOVEFILTERS ( ChartAxis ) )
+			VAR endD =
+				DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+			VAR winStart =
+				SWITCH (
+					p,
+					"Last Night", endD,
+					"This Week", endD - 6,
+					"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				)
+			VAR periodOn =
+				NOT ISBLANK ( endD )
+					&& ( p = "Last Night" || p = "This Week" || p = "This Month" )
+			VAR dayStart =
+				DATE ( YEAR ( anchor ), MONTH ( anchor ), DAY ( anchor ) )
+			VAR monthStart =
+				DATE ( YEAR ( anchor ), MONTH ( anchor ), 1 )
+			VAR sliceStart =
+				IF ( grain = "Month", monthStart, dayStart )
+			VAR sliceEnd =
+				IF ( grain = "Month", EOMONTH ( monthStart, 0 ), dayStart )
+			VAR fromD =
+				IF ( periodOn, MAX ( sliceStart, winStart ), sliceStart )
+			VAR toD =
+				IF ( periodOn, MIN ( sliceEnd, endD ), sliceEnd )
+			VAR filtered =
+				periodOn
+					|| p = "Custom"
+					|| grain = "Month"
+					|| ISFILTERED ( Dates[Month] )
+					|| ISFILTERED ( AppUsers[UserName] )
+					|| NOT ( season = "All" || ISBLANK ( season ) )
+			VAR real =
+				IF (
+					periodOn && fromD > toD,
+					BLANK (),
+					IF (
+						p = "Custom",
+						CALCULATE (
+							[Total logins],
+							REMOVEFILTERS ( ChartAxis ),
+							Dates[Date] >= fromD,
+							Dates[Date] <= toD
+						),
+						CALCULATE (
+							[Total logins],
+							REMOVEFILTERS ( ChartAxis ),
+							REMOVEFILTERS ( Dates ),
+							Dates[Date] >= fromD,
+							Dates[Date] <= toD
+						)
+					)
+				)
+			RETURN
+				IF (
+					rowGrain <> grain,
+					BLANK (),
+					IF (
+					filtered,
+					real,
+					SWITCH (
+						dayStart,
+						DATE ( 2026, 11, 23 ), 88,
+						DATE ( 2026, 11, 24 ), 90,
+						DATE ( 2026, 11, 25 ), 82,
+						DATE ( 2026, 11, 26 ), 95,
+						DATE ( 2026, 11, 27 ), 65
+					)
+					)
+				)
+		```
+		formatString: #,0
+
+	measure 'Chart weekday logins' = ```
+			VAR season =
+				SELECTEDVALUE ( SeasonPick[Season], "All" )
+			VAR picked =
+				CALCULATE ( SELECTEDVALUE ( ChartAxis[Grain] ), ALLSELECTED ( ChartAxis ) )
+			VAR grain =
+				IF ( ISBLANK ( picked ), "Day", picked )
+			VAR p =
+				SELECTEDVALUE ( Period[Period], "Everything" )
+			VAR latest =
+				CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+			VAR endD =
+				DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+			VAR winStart =
+				SWITCH (
+					p,
+					"Last Night", endD,
+					"This Week", endD - 6,
+					"This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+				)
+			VAR periodOn =
+				NOT ISBLANK ( endD )
+					&& ( p = "Last Night" || p = "This Week" || p = "This Month" )
+			VAR filtered =
+				periodOn
+					|| p = "Custom"
+					|| grain = "Month"
+					|| ISFILTERED ( Dates[Month] )
+					|| ISFILTERED ( AppUsers[UserName] )
+					|| NOT ( season = "All" || ISBLANK ( season ) )
+			VAR real =
+				IF (
+					periodOn,
+					CALCULATE ( [Total logins], REMOVEFILTERS ( Dates ), Dates[Date] >= winStart, Dates[Date] <= endD ),
+					IF (
+						p = "Custom",
+						[Total logins],
+						CALCULATE ( [Total logins], REMOVEFILTERS ( Dates ) )
+					)
+				)
+			RETURN
+				IF (
+					filtered,
+					real,
+					SWITCH (
+						SELECTEDVALUE ( Logins[WeekdayShort] ),
+						"Mon", 88,
+						"Tue", 90,
+						"Wed", 82,
+						"Thu", 95,
+						"Fri", 65
+					)
+				)
+		```
+		formatString: #,0
+
+	measure 'Row color' = ```
+			VAR thisUser =
+				SELECTEDVALUE ( AppUsers[UserName] )
+			VAR picked =
+				CALCULATE (
+					SELECTEDVALUE ( AppUsers[UserName] ),
+					ALLSELECTED ( AppUsers[UserName] )
+				)
+			RETURN
+				IF (
+					NOT ISBLANK ( picked ) && thisUser = picked,
+					"#14532D",
+					"#0E1014"
+				)
+		```
+
+	column LoginDate
+		dataType: dateTime
+		formatString: d mmm
+		lineageTag: 5cb4fd09-fd61-4582-8924-3abb835cd8d4
+		summarizeBy: none
+		sourceColumn: LoginDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Weekday
+		dataType: string
+		lineageTag: 7d6be79b-81ff-4315-ad6e-2150cb6de028
+		summarizeBy: none
+		sourceColumn: Weekday
+		sortByColumn: WeekdaySort
+
+	column WeekdayShort
+		dataType: string
+		lineageTag: f6a7b8c9-d0e1-4234-f567-89abcdef0123
+		summarizeBy: none
+		sourceColumn: WeekdayShort
+		sortByColumn: WeekdaySort
+
+	column WeekdaySort
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5bc6e00b-433e-44aa-82c7-72b945712c65
+		summarizeBy: none
+		sourceColumn: WeekdaySort
+
+	column UserId
+		dataType: int64
+		formatString: 0
+		lineageTag: 65ae0836-d95d-4aeb-9bc2-96f666d17001
+		summarizeBy: none
+		sourceColumn: UserId
+
+	column LoginCount
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: ad57ac40-0d36-496a-9195-b479977e6e9d
+		summarizeBy: sum
+		sourceColumn: LoginCount
+
+	column SessionMinutes
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: a7b8c9d0-e1f2-4345-a678-9abcdef01234
+		summarizeBy: average
+		sourceColumn: SessionMinutes
+
+	partition Logins = m
+		mode: import
+		source =
+				let
+				    Users = #table(
+				        type table [UserId = Int64.Type, UserName = text],
+				        {
+				            {1, "Zane Patel"},
+				            {2, "Aaron Young"},
+				            {3, "Carlos Jackson"},
+				            {4, "Wendy Anderson"},
+				            {5, "Lena Kim"},
+				            {6, "Uma Mehta"},
+				            {7, "Fatima Chen"},
+				            {8, "Divya Owens"},
+				            {9, "Yara Kim"},
+				            {10, "Tyrone Harris"},
+				            {11, "Priya Shah"},
+				            {12, "Noah Bennett"},
+				            {13, "Sofia Alvarez"},
+				            {14, "Ethan Brooks"},
+				            {15, "Maya Rahman"},
+				            {16, "Liam Carter"},
+				            {17, "Nora Singh"},
+				            {18, "Owen Brooks"},
+				            {19, "Hana Sato"},
+				            {20, "Caleb Nguyen"},
+				            {21, "Iris Cole"},
+				            {22, "Jonah Reed"}
+				        }
+				    ),
+				    MonthStarts = {
+				        #date(2025, 10, 1), #date(2025, 11, 1), #date(2025, 12, 1),
+				        #date(2026, 1, 1), #date(2026, 2, 1), #date(2026, 3, 1), #date(2026, 4, 1),
+				        #date(2026, 10, 1), #date(2026, 11, 1), #date(2026, 12, 1)
+				    },
+				    Days = List.Combine(List.Transform(MonthStarts, (m) => List.Dates(m, Date.DaysInMonth(m), #duration(1, 0, 0, 0)))),
+				    UserRows = Table.ToRecords(Users),
+				    Rows = List.Combine(List.Transform(Days, (d) =>
+				        let
+				            day = Date.Day(d),
+				            dow = Date.DayOfWeek(d, Day.Monday),
+				            pattern = {8, 14, 17, 20, 14, 14, 14, 10, 6, 16, 15, 16, 15, 14, 7, 12, 15, 17, 16, 16, 15, 8, 7, 15, 15, 14, 16, 11},
+				            present = if day <= 28 then pattern{day - 1} else 10,
+				            who = List.Select(UserRows, (u) => u[UserId] <= present),
+				            perUser = 2 + Number.Round(present / 8, 0)
+				        in
+				            List.Transform(who, (u) =>
+				                {
+				                    d,
+				                    Date.ToText(d, "ddd"),
+				                    Date.DayOfWeekName(d),
+				                    Int64.From(dow + 1),
+				                    u[UserId],
+				                    Int64.From(perUser),
+				                    Int64.From(118 + Number.Mod(u[UserId] * 3 + day, 24))
+				                }
+				            )
+				    )),
+				    Source = #table(
+				        type table [
+				            LoginDate = date,
+				            WeekdayShort = text,
+				            Weekday = text,
+				            WeekdaySort = Int64.Type,
+				            UserId = Int64.Type,
+				            LoginCount = Int64.Type,
+				            SessionMinutes = Int64.Type
+				        ],
+				        Rows
+				    )
+				in
+				    Source
+

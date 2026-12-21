@@ -1,0 +1,41 @@
+table Games
+
+	column GameNo
+		dataType: string
+		isKey
+		summarizeBy: none
+		sourceColumn: GameNo
+
+	column AwayTeam
+		dataType: string
+		summarizeBy: none
+		sourceColumn: AwayTeam
+
+	column HomeTeam
+		dataType: string
+		summarizeBy: none
+		sourceColumn: HomeTeam
+
+	column Partner
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Partner
+
+	column Matchup
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Matchup
+
+	column GameDate
+		dataType: dateTime
+		formatString: m/d/yyyy
+		summarizeBy: none
+		sourceColumn: GameDate
+
+	partition Games = m
+		mode: import
+		source =
+				let
+					Source = Sql.Database(UATServer, UATDatabase, [Query="SELECT CAST(WOExtn.PFT_Game_No AS varchar(50)) AS GameNo, MIN(WOExtn.PFT_AwayTeam_Code) AS AwayTeam, MIN(WOExtn.PFT_Home_Team_Code) AS HomeTeam, MIN(ISNULL(NULLIF(LTRIM(RTRIM(WOExtn.PFT_Broadcast_Network)), ''), 'Unknown')) AS Partner, MIN(WOExtn.PFT_AwayTeam_Code + '@' + WOExtn.PFT_Home_Team_Code) AS Matchup, MIN(TRY_CAST(WOExtn.PFT_Date AS date)) AS GameDate FROM mediaarchive.Dam_NBAWOExtn AS WOExtn INNER JOIN mediaarchive.Dam_AssetBases AS DAB ON DAB.Id = WOExtn.Id WHERE DAB.IsDeleted = 0 AND WOExtn.PFT_Game_No IS NOT NULL GROUP BY WOExtn.PFT_Game_No"])
+				in
+					Source

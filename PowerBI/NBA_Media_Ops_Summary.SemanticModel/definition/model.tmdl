@@ -1,0 +1,37 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Dates","Period","SeasonPick","TypePick","Games","AppUsers","Ingest","Downloads","Logins","ChartAxis","ChartAxisDate","DownloadAxis","IngestAxis","PipelineStage","PipeBar","UATServer","UATDatabase"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Dates
+ref table Period
+ref table Games
+ref table Ingest
+ref table Downloads
+ref table Logins
+ref table DateTableTemplate_86041145-c6ef-483d-b14e-11f6c8e48e82
+ref table LocalDateTable_9308c308-d1fb-4e0d-9c22-919659ce1258
+ref table LocalDateTable_6eb0fa9e-044c-447f-9ea4-4326ee8e740b
+ref table LocalDateTable_fc982647-f51c-4d95-ae6a-9a2fca3f57e5
+ref table LocalDateTable_a8c36188-82c1-40e4-9c67-47f5a333f255
+ref table SeasonPick
+ref table TypePick
+ref table ChartAxis
+ref table ChartAxisDate
+ref table DownloadAxis
+ref table IngestAxis
+ref table PipelineStage
+ref table PipeBar
+ref table AppUsers
+
+ref cultureInfo en-US
+
