@@ -3,8 +3,8 @@ table AppUsers
 
 	column UserId
 		dataType: int64
-		isKey
 		isHidden
+		isKey
 		formatString: 0
 		lineageTag: b2c3d4e5-f6a7-4890-b123-456789abcdef
 		summarizeBy: none
@@ -50,3 +50,4 @@ table AppUsers
 				    )
 				in
 				    Source
+

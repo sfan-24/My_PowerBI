@@ -5,8 +5,8 @@
     "x": -1400,
     "y": 206,
     "z": 400,
-    "width": 126,
     "height": 140,
+    "width": 126,
     "tabOrder": 130
   },
   "visual": {
@@ -210,19 +210,6 @@
               "expr": {
                 "Literal": {
                   "Value": "122L"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "header": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
                 }
               }
             }
@@ -620,13 +607,6 @@
                 }
               }
             },
-            "customizePadding": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
             "bold": {
               "expr": {
                 "Literal": {
@@ -670,13 +650,6 @@
               "expr": {
                 "Literal": {
                   "Value": "'left'"
-                }
-              }
-            },
-            "customizePadding": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
                 }
               }
             },
@@ -726,13 +699,6 @@
                 }
               }
             },
-            "customizePadding": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
             "bold": {
               "expr": {
                 "Literal": {
@@ -776,13 +742,6 @@
               "expr": {
                 "Literal": {
                   "Value": "'left'"
-                }
-              }
-            },
-            "customizePadding": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
                 }
               }
             },

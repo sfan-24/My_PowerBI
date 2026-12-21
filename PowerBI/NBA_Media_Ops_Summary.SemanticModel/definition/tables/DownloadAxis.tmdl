@@ -9,8 +9,8 @@ table DownloadAxis
 		sortByColumn: Sort
 
 	column Sort
-		isHidden
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: e5c13066-9d42-4f77-a038-4b2c1e8f6d3a
 		summarizeBy: none
@@ -24,16 +24,16 @@ table DownloadAxis
 		sortByColumn: GrainSort
 
 	column GrainSort
-		isHidden
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: a7e35288-bf64-4199-c25a-6d4e3a018f5c
 		summarizeBy: none
 		sourceColumn: GrainSort
 
 	column Anchor
-		isHidden
 		dataType: dateTime
+		isHidden
 		formatString: m/d/yyyy
 		lineageTag: b8f46399-c075-42aa-d36b-7e5f4b129a6d
 		summarizeBy: none
@@ -42,8 +42,8 @@ table DownloadAxis
 		annotation UnderlyingDateTimeDataType = Date
 
 	column MonthKey
-		isHidden
 		dataType: string
+		isHidden
 		lineageTag: c9a574aa-d186-453c-e47c-8f6a5c23ab7e
 		summarizeBy: none
 		sourceColumn: MonthKey
@@ -89,3 +89,4 @@ table DownloadAxis
 				    )
 				in
 				    Source
+

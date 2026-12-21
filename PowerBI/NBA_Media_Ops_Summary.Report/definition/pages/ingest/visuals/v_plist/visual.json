@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "v_plist",
   "position": {
     "x": -2400,
     "y": 772,
     "z": 80,
-    "width": 210,
     "height": 210,
+    "width": 210,
     "tabOrder": 92
   },
   "visual": {
@@ -94,13 +94,6 @@
                 }
               }
             },
-            "outline": {
-              "expr": {
-                "Literal": {
-                  "Value": "'None'"
-                }
-              }
-            },
             "wordWrap": {
               "expr": {
                 "Literal": {
@@ -150,13 +143,6 @@
                 }
               }
             },
-            "outline": {
-              "expr": {
-                "Literal": {
-                  "Value": "'None'"
-                }
-              }
-            },
             "wordWrap": {
               "expr": {
                 "Literal": {
@@ -167,15 +153,7 @@
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Right'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Ingest.Share"
           }
@@ -221,15 +199,7 @@
       ],
       "total": [
         {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
+          "properties": {}
         }
       ],
       "columnWidth": [

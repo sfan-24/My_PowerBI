@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "v_season",
   "position": {
-    "x": 709.3333333333333,
+    "x": 709.33333333333326,
     "y": 464,
     "z": 43,
-    "width": 431.3333333333333,
     "height": 250,
+    "width": 431.33333333333331,
     "tabOrder": 43
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Dates.MonthName",
-              "nativeQueryRef": "Month"
+              "nativeQueryRef": "Month",
+              "active": true
             }
           ]
         },
@@ -78,7 +79,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#94A3B8'"
+                      "Value": "'#64748B'"
                     }
                   }
                 }
@@ -387,7 +388,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Season comparison \u00b7 files per month'"
+                  "Value": "'Season comparison · files per month'"
                 }
               }
             },

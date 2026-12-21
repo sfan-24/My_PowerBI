@@ -5,8 +5,8 @@
     "x": 12,
     "y": 80,
     "z": 20,
-    "width": 238,
     "height": 68,
+    "width": 238,
     "tabOrder": 20
   },
   "visual": {
@@ -18,11 +18,7 @@
             {
               "field": {
                 "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "SeasonPick"
-                    }
-                  },
+                  "Expression": { "SourceRef": { "Entity": "SeasonPick" } },
                   "Property": "Season"
                 }
               },
@@ -34,134 +30,30 @@
       }
     },
     "objects": {
-      "layout": [
+      "general": [
         {
           "properties": {
-            "orientation": {
-              "expr": {
-                "Literal": {
-                  "Value": "2L"
-                }
-              }
-            },
-            "style": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Table'"
-                }
-              }
-            },
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'left'"
-                }
-              }
-            },
-            "columnCount": {
-              "expr": {
-                "Literal": {
-                  "Value": "3L"
-                }
-              }
-            },
-            "columnPadding": {
-              "expr": {
-                "Literal": {
-                  "Value": "5L"
-                }
-              }
-            },
-            "rowPadding": {
-              "expr": {
-                "Literal": {
-                  "Value": "5L"
-                }
-              }
-            },
-            "maxTiles": {
-              "expr": {
-                "Literal": {
-                  "Value": "6L"
-                }
-              }
-            },
-            "showFixedSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "borderStyle": {
-              "expr": {
-                "Literal": {
-                  "Value": "'solid'"
-                }
-              }
-            },
-            "borderColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#2A2D35'"
+            "filter": {
+              "filter": {
+                "Version": 2,
+                "From": [ { "Name": "s", "Entity": "SeasonPick", "Type": 0 } ],
+                "Where": [
+                  {
+                    "Condition": {
+                      "In": {
+                        "Expressions": [
+                          {
+                            "Column": {
+                              "Expression": { "SourceRef": { "Source": "s" } },
+                              "Property": "Season"
+                            }
+                          }
+                        ],
+                        "Values": [ [ { "Literal": { "Value": "'All'" } } ] ]
+                      }
                     }
                   }
-                }
-              }
-            },
-            "backgroundFillColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#131418'"
-                    }
-                  }
-                }
-              }
-            },
-            "backgroundTransparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "0L"
-                }
-              }
-            },
-            "rectangleRoundedCurveCustomStyle": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "rectangleRoundedCurveLeftTop": {
-              "expr": {
-                "Literal": {
-                  "Value": "6L"
-                }
-              }
-            },
-            "rectangleRoundedCurveRightTop": {
-              "expr": {
-                "Literal": {
-                  "Value": "6L"
-                }
-              }
-            },
-            "rectangleRoundedCurveLeftBottom": {
-              "expr": {
-                "Literal": {
-                  "Value": "6L"
-                }
-              }
-            },
-            "rectangleRoundedCurveRightBottom": {
-              "expr": {
-                "Literal": {
-                  "Value": "6L"
-                }
+                ]
               }
             }
           }
@@ -170,609 +62,191 @@
       "selection": [
         {
           "properties": {
-            "singleSelect": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "strictSingleSelect": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "selectAllCheckboxEnabled": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
+            "singleSelect": { "expr": { "Literal": { "Value": "true" } } },
+            "strictSingleSelect": { "expr": { "Literal": { "Value": "true" } } },
+            "selectAllCheckboxEnabled": { "expr": { "Literal": { "Value": "false" } } }
+          }
+        }
+      ],
+      "layout": [
+        {
+          "properties": {
+            "orientation": { "expr": { "Literal": { "Value": "0L" } } },
+            "style": { "expr": { "Literal": { "Value": "'Cards'" } } },
+            "autoGrid": { "expr": { "Literal": { "Value": "true" } } },
+            "maxTiles": { "expr": { "Literal": { "Value": "12L" } } },
+            "columnCount": { "expr": { "Literal": { "Value": "3L" } } },
+            "columnPadding": { "expr": { "Literal": { "Value": "6L" } } },
+            "rowPadding": { "expr": { "Literal": { "Value": "6L" } } },
+            "showFixedSize": { "expr": { "Literal": { "Value": "false" } } },
+            "alignment": { "expr": { "Literal": { "Value": "'center'" } } },
+            "backgroundFillColor": { "solid": { "color": { "expr": { "Literal": { "Value": "'#131418'" } } } } },
+            "backgroundTransparency": { "expr": { "Literal": { "Value": "100L" } } },
+            "borderColor": { "solid": { "color": { "expr": { "Literal": { "Value": "'#131418'" } } } } },
+            "borderStyle": { "expr": { "Literal": { "Value": "'none'" } } },
+            "rectangleRoundedCurveCustomStyle": { "expr": { "Literal": { "Value": "true" } } },
+            "rectangleRoundedCurveLeftTop": { "expr": { "Literal": { "Value": "6L" } } },
+            "rectangleRoundedCurveRightTop": { "expr": { "Literal": { "Value": "6L" } } },
+            "rectangleRoundedCurveLeftBottom": { "expr": { "Literal": { "Value": "6L" } } },
+            "rectangleRoundedCurveRightBottom": { "expr": { "Literal": { "Value": "6L" } } }
           }
         }
       ],
       "fillCustom": [
         {
           "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "fillColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#181A1F'"
-                    }
-                  }
-                }
-              }
-            }
+            "show": { "expr": { "Literal": { "Value": "true" } } },
+            "fillColor": { "solid": { "color": { "expr": { "Literal": { "Value": "'#181A1F'" } } } } }
           },
-          "selector": {
-            "id": "default"
-          }
+          "selector": { "id": "default" }
         },
         {
           "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "fillColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#1D2026'"
-                    }
-                  }
-                }
-              }
-            }
+            "show": { "expr": { "Literal": { "Value": "true" } } },
+            "fillColor": { "solid": { "color": { "expr": { "Literal": { "Value": "'#1D2026'" } } } } }
           },
-          "selector": {
-            "id": "hover"
-          }
+          "selector": { "id": "hover" }
         },
         {
           "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "fillColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#12301F'"
-                    }
-                  }
-                }
-              }
-            }
+            "show": { "expr": { "Literal": { "Value": "true" } } },
+            "fillColor": { "solid": { "color": { "expr": { "Literal": { "Value": "'#12301F'" } } } } }
           },
-          "selector": {
-            "id": "selected"
-          }
+          "selector": { "id": "selected" }
         },
         {
           "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "fillColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#12301F'"
-                    }
-                  }
-                }
-              }
-            }
+            "show": { "expr": { "Literal": { "Value": "true" } } },
+            "fillColor": { "solid": { "color": { "expr": { "Literal": { "Value": "'#12301F'" } } } } }
           },
-          "selector": {
-            "id": "press"
-          }
+          "selector": { "id": "selection:selected" }
+        },
+        {
+          "properties": {
+            "show": { "expr": { "Literal": { "Value": "true" } } },
+            "fillColor": { "solid": { "color": { "expr": { "Literal": { "Value": "'#12301F'" } } } } }
+          },
+          "selector": { "id": "press" }
         }
       ],
       "outline": [
         {
           "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "lineColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#2A2D35'"
-                    }
-                  }
-                }
-              }
-            },
-            "weight": {
-              "expr": {
-                "Literal": {
-                  "Value": "1L"
-                }
-              }
-            }
+            "show": { "expr": { "Literal": { "Value": "true" } } },
+            "lineColor": { "solid": { "color": { "expr": { "Literal": { "Value": "'#2A2D35'" } } } } },
+            "weight": { "expr": { "Literal": { "Value": "1L" } } }
           },
-          "selector": {
-            "id": "default"
-          }
+          "selector": { "id": "default" }
         },
         {
           "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "lineColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#4A4F5C'"
-                    }
-                  }
-                }
-              }
-            },
-            "weight": {
-              "expr": {
-                "Literal": {
-                  "Value": "1L"
-                }
-              }
-            }
+            "show": { "expr": { "Literal": { "Value": "true" } } },
+            "lineColor": { "solid": { "color": { "expr": { "Literal": { "Value": "'#4A4F5C'" } } } } },
+            "weight": { "expr": { "Literal": { "Value": "1L" } } }
           },
-          "selector": {
-            "id": "hover"
-          }
+          "selector": { "id": "hover" }
         },
         {
           "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "lineColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#22C55E'"
-                    }
-                  }
-                }
-              }
-            },
-            "weight": {
-              "expr": {
-                "Literal": {
-                  "Value": "1L"
-                }
-              }
-            }
+            "show": { "expr": { "Literal": { "Value": "true" } } },
+            "lineColor": { "solid": { "color": { "expr": { "Literal": { "Value": "'#22C55E'" } } } } },
+            "weight": { "expr": { "Literal": { "Value": "1L" } } }
           },
-          "selector": {
-            "id": "selected"
-          }
+          "selector": { "id": "selected" }
+        },
+        {
+          "properties": {
+            "show": { "expr": { "Literal": { "Value": "true" } } },
+            "lineColor": { "solid": { "color": { "expr": { "Literal": { "Value": "'#22C55E'" } } } } },
+            "weight": { "expr": { "Literal": { "Value": "1L" } } }
+          },
+          "selector": { "id": "selection:selected" }
         }
       ],
       "value": [
         {
           "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#E7E9EE'"
-                    }
-                  }
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "12L"
-                }
-              }
-            },
-            "fontFamily": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Segoe UI'"
-                }
-              }
-            },
-            "horizontalAlignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'left'"
-                }
-              }
-            },
-            "bold": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
+            "show": { "expr": { "Literal": { "Value": "true" } } },
+            "fontColor": { "solid": { "color": { "expr": { "Literal": { "Value": "'#E7E9EE'" } } } } },
+            "fontSize": { "expr": { "Literal": { "Value": "12L" } } },
+            "fontFamily": { "expr": { "Literal": { "Value": "'Segoe UI'" } } },
+            "bold": { "expr": { "Literal": { "Value": "false" } } },
+            "horizontalAlignment": { "expr": { "Literal": { "Value": "'center'" } } }
           },
-          "selector": {
-            "id": "default"
-          }
+          "selector": { "id": "default" }
         },
         {
           "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#D9FFE8'"
-                    }
-                  }
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "12L"
-                }
-              }
-            },
-            "fontFamily": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Segoe UI'"
-                }
-              }
-            },
-            "horizontalAlignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'left'"
-                }
-              }
-            }
+            "show": { "expr": { "Literal": { "Value": "true" } } },
+            "fontColor": { "solid": { "color": { "expr": { "Literal": { "Value": "'#D9FFE8'" } } } } },
+            "fontSize": { "expr": { "Literal": { "Value": "12L" } } },
+            "fontFamily": { "expr": { "Literal": { "Value": "'Segoe UI'" } } },
+            "horizontalAlignment": { "expr": { "Literal": { "Value": "'center'" } } }
           },
-          "selector": {
-            "id": "selected"
-          }
+          "selector": { "id": "selected" }
+        },
+        {
+          "properties": {
+            "show": { "expr": { "Literal": { "Value": "true" } } },
+            "fontColor": { "solid": { "color": { "expr": { "Literal": { "Value": "'#D9FFE8'" } } } } },
+            "fontSize": { "expr": { "Literal": { "Value": "12L" } } },
+            "fontFamily": { "expr": { "Literal": { "Value": "'Segoe UI'" } } },
+            "horizontalAlignment": { "expr": { "Literal": { "Value": "'center'" } } }
+          },
+          "selector": { "id": "selection:selected" }
         }
       ],
       "padding": [
         {
           "properties": {
-            "paddingSelection": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Custom'"
-                }
-              }
-            },
-            "topMargin": {
-              "expr": {
-                "Literal": {
-                  "Value": "4L"
-                }
-              }
-            },
-            "bottomMargin": {
-              "expr": {
-                "Literal": {
-                  "Value": "4L"
-                }
-              }
-            },
-            "leftMargin": {
-              "expr": {
-                "Literal": {
-                  "Value": "8L"
-                }
-              }
-            },
-            "rightMargin": {
-              "expr": {
-                "Literal": {
-                  "Value": "8L"
-                }
-              }
-            }
+            "paddingSelection": { "expr": { "Literal": { "Value": "'Custom'" } } },
+            "topMargin": { "expr": { "Literal": { "Value": "4L" } } },
+            "bottomMargin": { "expr": { "Literal": { "Value": "4L" } } },
+            "leftMargin": { "expr": { "Literal": { "Value": "6L" } } },
+            "rightMargin": { "expr": { "Literal": { "Value": "6L" } } }
           },
-          "selector": {
-            "id": "default"
-          }
+          "selector": { "id": "default" }
         }
       ],
       "accentBar": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          },
-          "selector": {
-            "id": "default"
-          }
-        }
+        { "properties": { "show": { "expr": { "Literal": { "Value": "false" } } } }, "selector": { "id": "default" } }
       ],
       "selectionIcon": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          },
-          "selector": {
-            "id": "default"
-          }
-        }
+        { "properties": { "show": { "expr": { "Literal": { "Value": "false" } } } }, "selector": { "id": "default" } }
       ]
     },
-    "visualContainerObjects": {
-      "background": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#131418'"
-                    }
-                  }
-                }
-              }
-            },
-            "transparency": {
-              "expr": {
-                "Literal": {
-                  "Value": "0L"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "border": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "color": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#131418'"
-                    }
-                  }
-                }
-              }
-            },
-            "radius": {
-              "expr": {
-                "Literal": {
-                  "Value": "0L"
-                }
-              }
-            },
-            "width": {
-              "expr": {
-                "Literal": {
-                  "Value": "0L"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "title": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Season'"
-                }
-              }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#8B90A0'"
-                    }
-                  }
-                }
-              }
-            },
-            "fontSize": {
-              "expr": {
-                "Literal": {
-                  "Value": "12L"
-                }
-              }
-            },
-            "fontFamily": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Segoe UI'"
-                }
-              }
-            },
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'left'"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "subTitle": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "visualHeader": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "padding": [
-        {
-          "properties": {
-            "top": {
-              "expr": {
-                "Literal": {
-                  "Value": "0L"
-                }
-              }
-            },
-            "bottom": {
-              "expr": {
-                "Literal": {
-                  "Value": "0L"
-                }
-              }
-            },
-            "left": {
-              "expr": {
-                "Literal": {
-                  "Value": "0L"
-                }
-              }
-            },
-            "right": {
-              "expr": {
-                "Literal": {
-                  "Value": "0L"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "stylePreset": [
-        {
-          "properties": {
-            "name": {
-              "expr": {
-                "Literal": {
-                  "Value": "'None'"
-                }
-              }
-            }
-          }
-        }
-      ]
-    },
-    "drillFilterOtherVisuals": true,
     "syncGroup": {
       "groupName": "sgSeason",
       "fieldChanges": true,
       "filterChanges": true
-    }
+    },
+    "visualContainerObjects": {
+      "stylePreset": [ { "properties": { "name": { "expr": { "Literal": { "Value": "'None'" } } } } } ],
+      "title": [
+        {
+          "properties": {
+            "show": { "expr": { "Literal": { "Value": "true" } } },
+            "text": { "expr": { "Literal": { "Value": "'Season'" } } },
+            "fontFamily": { "expr": { "Literal": { "Value": "'Segoe UI'" } } },
+            "fontSize": { "expr": { "Literal": { "Value": "12L" } } },
+            "fontColor": { "solid": { "color": { "expr": { "Literal": { "Value": "'#8B90A0'" } } } } },
+            "alignment": { "expr": { "Literal": { "Value": "'left'" } } }
+          }
+        }
+      ],
+      "subTitle": [ { "properties": { "show": { "expr": { "Literal": { "Value": "false" } } } } } ],
+      "background": [
+        {
+          "properties": {
+            "show": { "expr": { "Literal": { "Value": "true" } } },
+            "color": { "solid": { "color": { "expr": { "Literal": { "Value": "'#131418'" } } } } },
+            "transparency": { "expr": { "Literal": { "Value": "0L" } } }
+          }
+        }
+      ],
+      "border": [ { "properties": { "show": { "expr": { "Literal": { "Value": "false" } } } } } ],
+      "visualHeader": [ { "properties": { "show": { "expr": { "Literal": { "Value": "false" } } } } } ]
+    },
+    "drillFilterOtherVisuals": true
   }
 }

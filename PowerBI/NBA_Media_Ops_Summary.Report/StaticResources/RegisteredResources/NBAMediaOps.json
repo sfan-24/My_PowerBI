@@ -24,7 +24,7 @@
   "tableAccent": "#22C55E",
   "good": "#4ADE80",
   "neutral": "#9AA0B2",
-  "bad": "#F87171",
+  "bad": "#EF4444",
   "maximum": "#22C55E",
   "center": "#8B90A0",
   "minimum": "#EF4444",
@@ -188,8 +188,16 @@
         "total": [
           {
             "totals": false,
-            "fontColor": { "solid": { "color": "#E7E9EE" } },
-            "backColor": { "solid": { "color": "#14161C" } }
+            "fontColor": {
+              "solid": {
+                "color": "#E7E9EE"
+              }
+            },
+            "backColor": {
+              "solid": {
+                "color": "#20232A"
+              }
+            }
           }
         ],
         "grid": [
@@ -217,7 +225,7 @@
             },
             "backColor": {
               "solid": {
-                "color": "#1A1C22"
+                "color": "#20232A"
               }
             },
             "fontFamily": "Segoe UI",
@@ -233,7 +241,7 @@
             },
             "backColor": {
               "solid": {
-                "color": "#0E1014"
+                "color": "#181A1F"
               }
             },
             "fontColorPrimary": {
@@ -243,7 +251,7 @@
             },
             "backColorPrimary": {
               "solid": {
-                "color": "#0E1014"
+                "color": "#181A1F"
               }
             },
             "fontColorSecondary": {
@@ -253,7 +261,7 @@
             },
             "backColorSecondary": {
               "solid": {
-                "color": "#0E1014"
+                "color": "#181A1F"
               }
             },
             "fontFamily": "Segoe UI",

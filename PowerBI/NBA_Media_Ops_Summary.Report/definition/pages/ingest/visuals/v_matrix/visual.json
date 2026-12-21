@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "v_matrix",
   "position": {
     "x": 266,
     "y": 1344,
     "z": 51,
-    "width": 1318,
     "height": 340,
+    "width": 1318,
     "tabOrder": 51
   },
   "visual": {
@@ -276,7 +276,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#12141A'"
+                      "Value": "'#20232A'"
                     }
                   }
                 }
@@ -567,169 +567,73 @@
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'left'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Dates.Date"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'left'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Games.GameNo"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'left'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Games.MatchupLabel"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'left'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Games.Partner"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'right'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Ingest.National files"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'right'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Ingest.Local files"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'right'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Ingest.Highlights files"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'right'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Ingest.Slo-Mo files"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'right'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Ingest.Files"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'right'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Ingest.Matrix size"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'right'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Ingest.Matrix archived"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'right'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Ingest.Types present"
           }
@@ -995,7 +899,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Games \u00d7 type matrix'"
+                  "Value": "'Games × type matrix'"
                 }
               }
             },

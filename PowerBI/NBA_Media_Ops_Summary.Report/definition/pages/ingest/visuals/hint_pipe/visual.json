@@ -19,7 +19,7 @@
               {
                 "textRuns": [
                   {
-                    "value": "ING \u2192 Proxy \u2192 Arch",
+                    "value": "ING → Proxy → Arch",
                     "textStyle": {
                       "fontFamily": "Segoe UI",
                       "fontSize": "12px",

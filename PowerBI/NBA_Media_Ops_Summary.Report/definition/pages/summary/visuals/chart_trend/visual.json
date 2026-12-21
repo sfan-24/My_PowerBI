@@ -367,17 +367,6 @@
                   "Value": "'Segoe UI'"
                 }
               }
-            },
-            "fontColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#C5C9D4'"
-                    }
-                  }
-                }
-              }
             }
           }
         }
@@ -534,67 +523,6 @@
             }
           }
         }
-      ],
-      "line": [
-        {
-          "properties": {
-            "strokeShow": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "strokeColor": {
-              "solid": {
-                "color": {
-                  "expr": {
-                    "Literal": {
-                      "Value": "'#E7E9EE'"
-                    }
-                  }
-                }
-              }
-            },
-            "strokeWidth": {
-              "expr": {
-                "Literal": {
-                  "Value": "2D"
-                }
-              }
-            },
-            "showMarker": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          },
-          "selector": {
-            "metadata": "Ingest.Trend line"
-          }
-        }
-      ],
-      "y2Axis": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "showAxisTitle": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
       ]
     },
     "visualContainerObjects": {
@@ -673,7 +601,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Melts received \u2013 trend'"
+                  "Value": "'Melts received – trend'"
                 }
               }
             },

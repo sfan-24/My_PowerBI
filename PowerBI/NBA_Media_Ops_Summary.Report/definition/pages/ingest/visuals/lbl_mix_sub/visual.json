@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "lbl_mix_sub",
   "position": {
     "x": 1548,
     "y": 164,
     "z": 90,
-    "width": 36,
     "height": 18,
+    "width": 36,
     "tabOrder": 91
   },
   "visual": {
@@ -121,7 +121,6 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": false
+    }
   }
 }

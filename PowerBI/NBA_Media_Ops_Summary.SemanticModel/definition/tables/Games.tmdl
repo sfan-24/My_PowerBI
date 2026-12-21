@@ -33,11 +33,6 @@ table Games
 		sourceColumn: Matchup
 		sortByColumn: GameDate
 
-	column MatchupLabel = SUBSTITUTE ( Games[Matchup], "@", " @ " )
-		lineageTag: b7c8d9e0-1234-4abc-8def-111111111101
-		summarizeBy: none
-		sortByColumn: GameDate
-
 	column GameDate
 		dataType: dateTime
 		formatString: d mmm yyyy
@@ -51,6 +46,11 @@ table Games
 			defaultHierarchy: LocalDateTable_6eb0fa9e-044c-447f-9ea4-4326ee8e740b.'Date Hierarchy'
 
 		annotation UnderlyingDateTimeDataType = Date
+
+	column MatchupLabel = SUBSTITUTE ( Games[Matchup], "@", " @ " )
+		lineageTag: b7c8d9e0-1234-4abc-8def-111111111101
+		summarizeBy: none
+		sortByColumn: GameDate
 
 	partition Games = m
 		mode: import

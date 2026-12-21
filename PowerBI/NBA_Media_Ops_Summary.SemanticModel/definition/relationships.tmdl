@@ -1,12 +1,3 @@
-relationship ChartAxisDateAxis
-	fromColumn: ChartAxisDate.Sort
-	toColumn: ChartAxis.Sort
-
-relationship ChartAxisDateDates
-	crossFilteringBehavior: bothDirections
-	fromColumn: ChartAxisDate.BridgeDate
-	toColumn: Dates.Date
-
 relationship IngestGames
 	fromColumn: Ingest.GameNo
 	toColumn: Games.GameNo
@@ -22,18 +13,6 @@ relationship DownloadsDates
 relationship LoginsDates
 	fromColumn: Logins.LoginDate
 	toColumn: Dates.Date
-
-relationship LoginsAppUsers
-	fromColumn: Logins.UserId
-	toColumn: AppUsers.UserId
-
-relationship DownloadsAppUsers
-	fromColumn: Downloads.UserId
-	toColumn: AppUsers.UserId
-
-relationship DownloadsGames
-	fromColumn: Downloads.GameNo
-	toColumn: Games.GameNo
 
 relationship 25401bb1-631f-4be8-a4fc-5c3cb0d4bdda
 	joinOnDateBehavior: datePartOnly
@@ -54,4 +33,25 @@ relationship c2642705-d37b-4151-8dea-9d394d18c6a7
 	joinOnDateBehavior: datePartOnly
 	fromColumn: Ingest.LastOn
 	toColumn: LocalDateTable_a8c36188-82c1-40e4-9c67-47f5a333f255.Date
+
+relationship LoginsAppUsers
+	fromColumn: Logins.UserId
+	toColumn: AppUsers.UserId
+
+relationship DownloadsAppUsers
+	fromColumn: Downloads.UserId
+	toColumn: AppUsers.UserId
+
+relationship DownloadsGames
+	fromColumn: Downloads.GameNo
+	toColumn: Games.GameNo
+
+relationship ChartAxisDateAxis
+	fromColumn: ChartAxisDate.Sort
+	toColumn: ChartAxis.Sort
+
+relationship ChartAxisDateDates
+	crossFilteringBehavior: bothDirections
+	fromColumn: ChartAxisDate.BridgeDate
+	toColumn: Dates.Date
 

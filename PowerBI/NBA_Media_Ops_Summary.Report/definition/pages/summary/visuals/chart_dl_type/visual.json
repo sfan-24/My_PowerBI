@@ -87,7 +87,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#3B82F6'"
+                      "Value": "'#4F9DFF'"
                     }
                   }
                 }
@@ -95,32 +95,7 @@
             }
           },
           "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "Downloads"
-                          }
-                        },
-                        "Property": "GameType"
-                      }
-                    },
-                    "Right": {
-                      "expr": {
-                        "Literal": {
-                          "Value": "'National Melts'"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            ]
+            "data": []
           }
         },
         {
@@ -130,7 +105,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#22C55E'"
+                      "Value": "'#34D399'"
                     }
                   }
                 }
@@ -138,32 +113,7 @@
             }
           },
           "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "Downloads"
-                          }
-                        },
-                        "Property": "GameType"
-                      }
-                    },
-                    "Right": {
-                      "expr": {
-                        "Literal": {
-                          "Value": "'Local Melts'"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            ]
+            "data": []
           }
         },
         {
@@ -173,7 +123,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#F6C445'"
+                      "Value": "'#FBBF24'"
                     }
                   }
                 }
@@ -181,32 +131,7 @@
             }
           },
           "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "Downloads"
-                          }
-                        },
-                        "Property": "GameType"
-                      }
-                    },
-                    "Right": {
-                      "expr": {
-                        "Literal": {
-                          "Value": "'Highlights'"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            ]
+            "data": []
           }
         },
         {
@@ -216,7 +141,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#A78BFA'"
+                      "Value": "'#C084FC'"
                     }
                   }
                 }
@@ -224,46 +149,13 @@
             }
           },
           "selector": {
-            "data": [
-              {
-                "scopeId": {
-                  "Comparison": {
-                    "ComparisonKind": 0,
-                    "Left": {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Entity": "Downloads"
-                          }
-                        },
-                        "Property": "GameType"
-                      }
-                    },
-                    "Right": {
-                      "expr": {
-                        "Literal": {
-                          "Value": "'Slo-Mo'"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            ]
+            "data": []
           }
         }
       ],
       "slices": [
         {
-          "properties": {
-            "innerRadius": {
-              "expr": {
-                "Literal": {
-                  "Value": "72D"
-                }
-              }
-            }
-          }
+          "properties": {}
         }
       ]
     },

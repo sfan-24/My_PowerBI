@@ -15,3 +15,4 @@ table PipeBar
 				    Typed = Table.TransformColumnTypes(Source, {{"Slot", type text}})
 				in
 				    Typed
+

@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "v_month",
   "position": {
     "x": 266,
     "y": 784,
     "z": 43,
-    "width": 1330,
     "height": 440,
+    "width": 1330,
     "tabOrder": 43
   },
   "visual": {
@@ -200,7 +200,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#16181E'"
+                      "Value": "'#20232A'"
                     }
                   }
                 }
@@ -323,100 +323,39 @@
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'right'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Ingest.Month files"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'right'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Ingest.Month size"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'right'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Downloads.Download files"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'right'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Downloads.Downloaded size"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'right'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Downloads.Unique downloaders"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'right'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Downloads.Download over ingest"
-          }
-        }
-      ],
-      "stylePreset": [
-        {
-          "properties": {
-            "name": {
-              "expr": {
-                "Literal": {
-                  "Value": "'None'"
-                }
-              }
-            }
           }
         }
       ],

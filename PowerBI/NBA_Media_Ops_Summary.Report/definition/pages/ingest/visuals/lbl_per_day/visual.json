@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "lbl_per_day",
   "position": {
     "x": 478,
     "y": 158,
     "z": 200,
-    "width": 120,
     "height": 22,
+    "width": 120,
     "tabOrder": 120
   },
   "visual": {
@@ -166,7 +166,6 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": false
+    }
   }
 }

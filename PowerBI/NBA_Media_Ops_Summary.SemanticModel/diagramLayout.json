@@ -111,6 +111,97 @@
             "width": 234
           },
           "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2223.6990610775711,
+            "y": 217.31443074286517
+          },
+          "nodeIndex": "ChartAxis",
+          "nodeLineageTag": "4e8a1c77-9b2d-4f60-a1c3-6d5e0b8a2f21",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1939.6990610775713,
+            "y": 265.31443074286517
+          },
+          "nodeIndex": "ChartAxisDate",
+          "nodeLineageTag": "c1a2b3d4-5e6f-4789-a012-b3c4d5e6f708",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2457.6990610775711,
+            "y": 267.31443074286517
+          },
+          "nodeIndex": "DownloadAxis",
+          "nodeLineageTag": "c3a91e44-7b20-4d55-8e16-2f0a9c6d4b18",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2741.6990610775711,
+            "y": 279.31443074286517
+          },
+          "nodeIndex": "IngestAxis",
+          "nodeLineageTag": "a1c2d3e4-5f60-4711-8a22-b3c4d5e6f708",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3025.6990610775711,
+            "y": 327.31443074286517
+          },
+          "nodeIndex": "PipeBar",
+          "nodeLineageTag": "e5c13a42-6d39-4f77-9022-33cc44dd5501",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3309.6990610775711,
+            "y": 315.31443074286517
+          },
+          "nodeIndex": "PipelineStage",
+          "nodeLineageTag": "b5d9f2a3-8c40-4fc4-d700-2d7a1c3e5f19",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3593.6990610775711,
+            "y": 315.31443074286517
+          },
+          "nodeIndex": "TypePick",
+          "nodeLineageTag": "c3a91e47-5d20-4b8f-9a61-7e2c4f8b1d03",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "All tables",

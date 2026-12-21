@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "page_nav",
   "position": {
     "x": 8,
     "y": 1444,
     "z": 3000,
-    "width": 460,
     "height": 26,
+    "width": 460,
     "tabOrder": 50
   },
   "visual": {
@@ -437,7 +437,6 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": false
+    }
   }
 }

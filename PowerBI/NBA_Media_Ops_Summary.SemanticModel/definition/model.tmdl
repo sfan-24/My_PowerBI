@@ -24,6 +24,7 @@ ref table LocalDateTable_6eb0fa9e-044c-447f-9ea4-4326ee8e740b
 ref table LocalDateTable_fc982647-f51c-4d95-ae6a-9a2fca3f57e5
 ref table LocalDateTable_a8c36188-82c1-40e4-9c67-47f5a333f255
 ref table SeasonPick
+ref table AppUsers
 ref table TypePick
 ref table ChartAxis
 ref table ChartAxisDate
@@ -31,7 +32,6 @@ ref table DownloadAxis
 ref table IngestAxis
 ref table PipelineStage
 ref table PipeBar
-ref table AppUsers
 
 ref cultureInfo en-US
 

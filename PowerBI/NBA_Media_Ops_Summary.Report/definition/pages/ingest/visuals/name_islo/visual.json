@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "name_islo",
   "position": {
     "x": -900,
     "y": 328,
     "z": 90,
-    "width": 108,
     "height": 22,
+    "width": 108,
     "tabOrder": 90
   },
   "visual": {
@@ -190,7 +190,6 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": false
+    }
   }
 }

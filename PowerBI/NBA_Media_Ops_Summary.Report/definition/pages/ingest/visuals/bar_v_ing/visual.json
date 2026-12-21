@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "bar_v_ing",
   "position": {
     "x": 1167,
     "y": 516,
     "z": 120,
-    "width": 400,
     "height": 18,
+    "width": 400,
     "tabOrder": 442
   },
   "visual": {
@@ -37,15 +37,7 @@
     "objects": {
       "general": [
         {
-          "properties": {
-            "responsive": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
+          "properties": {}
         }
       ],
       "grid": [
@@ -107,13 +99,6 @@
       "columnHeaders": [
         {
           "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
             "fontColor": {
               "solid": {
                 "color": {
@@ -236,6 +221,20 @@
         {
           "properties": {
             "dataBars": {
+              "minValue": {
+                "expr": {
+                  "Literal": {
+                    "Value": "0D"
+                  }
+                }
+              },
+              "maxValue": {
+                "expr": {
+                  "Literal": {
+                    "Value": "1D"
+                  }
+                }
+              },
               "positiveColor": {
                 "solid": {
                   "color": {
@@ -280,20 +279,6 @@
                 "expr": {
                   "Literal": {
                     "Value": "true"
-                  }
-                }
-              },
-              "minValue": {
-                "expr": {
-                  "Literal": {
-                    "Value": "0D"
-                  }
-                }
-              },
-              "maxValue": {
-                "expr": {
-                  "Literal": {
-                    "Value": "1D"
                   }
                 }
               }
@@ -410,7 +395,6 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": false
+    }
   }
 }

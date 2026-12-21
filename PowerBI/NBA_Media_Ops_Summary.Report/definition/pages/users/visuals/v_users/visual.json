@@ -5,8 +5,8 @@
     "x": 266,
     "y": 456,
     "z": 42,
-    "width": 1330,
     "height": 570,
+    "width": 1330,
     "tabOrder": 42
   },
   "visual": {
@@ -215,7 +215,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#16181E'"
+                      "Value": "'#20232A'"
                     }
                   }
                 }
@@ -334,7 +334,11 @@
                 "color": {
                   "expr": {
                     "Measure": {
-                      "Expression": { "SourceRef": { "Entity": "Logins" } },
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Logins"
+                        }
+                      },
                       "Property": "Row color"
                     }
                   }
@@ -378,7 +382,11 @@
                 "color": {
                   "expr": {
                     "Measure": {
-                      "Expression": { "SourceRef": { "Entity": "Logins" } },
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Logins"
+                        }
+                      },
                       "Property": "Row color"
                     }
                   }
@@ -401,7 +409,11 @@
                 "color": {
                   "expr": {
                     "Measure": {
-                      "Expression": { "SourceRef": { "Entity": "Logins" } },
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Logins"
+                        }
+                      },
                       "Property": "Row color"
                     }
                   }
@@ -411,71 +423,31 @@
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'left'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Logins.User logins"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'left'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Logins.Active days"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'left'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Logins.Avg session text"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'left'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Downloads.User files"
           }
         },
         {
-          "properties": {
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'left'"
-                }
-              }
-            }
-          },
+          "properties": {},
           "selector": {
             "metadata": "Downloads.User GB"
           }
@@ -647,19 +619,6 @@
             "metadata": "Logins.User status"
           }
         }
-      ],
-      "stylePreset": [
-        {
-          "properties": {
-            "name": {
-              "expr": {
-                "Literal": {
-                  "Value": "'None'"
-                }
-              }
-            }
-          }
-        }
       ]
     },
     "visualContainerObjects": {
@@ -821,20 +780,6 @@
                   "Value": "false"
                 }
               }
-            },
-            "showFilterButton": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "showMoreOptionsButton": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
             }
           }
         }
@@ -848,14 +793,24 @@
         "name": "hideBlankUser",
         "field": {
           "Column": {
-            "Expression": { "SourceRef": { "Entity": "AppUsers" } },
+            "Expression": {
+              "SourceRef": {
+                "Entity": "AppUsers"
+              }
+            },
             "Property": "UserName"
           }
         },
         "type": "Advanced",
         "filter": {
           "Version": 2,
-          "From": [ { "Name": "u", "Entity": "AppUsers", "Type": 0 } ],
+          "From": [
+            {
+              "Name": "u",
+              "Entity": "AppUsers",
+              "Type": 0
+            }
+          ],
           "Where": [
             {
               "Condition": {
@@ -865,11 +820,19 @@
                       "ComparisonKind": 0,
                       "Left": {
                         "Column": {
-                          "Expression": { "SourceRef": { "Source": "u" } },
+                          "Expression": {
+                            "SourceRef": {
+                              "Source": "u"
+                            }
+                          },
                           "Property": "UserName"
                         }
                       },
-                      "Right": { "Literal": { "Value": "null" } }
+                      "Right": {
+                        "Literal": {
+                          "Value": "null"
+                        }
+                      }
                     }
                   }
                 }

@@ -9,8 +9,8 @@ table ChartAxis
 		sortByColumn: Sort
 
 	column Sort
-		isHidden
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 8d3f4052-6c77-4e3a-b192-3c4d5e6f7082
 		summarizeBy: none
@@ -24,16 +24,16 @@ table ChartAxis
 		sortByColumn: GrainSort
 
 	column GrainSort
-		isHidden
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 9e405163-7d88-4f4b-c203-4d5e6f708293
 		summarizeBy: none
 		sourceColumn: GrainSort
 
 	column Anchor
-		isHidden
 		dataType: dateTime
+		isHidden
 		formatString: m/d/yyyy
 		lineageTag: a0516274-8e99-405c-d314-5e6f708293a4
 		summarizeBy: none
@@ -42,8 +42,8 @@ table ChartAxis
 		annotation UnderlyingDateTimeDataType = Date
 
 	column MonthKey
-		isHidden
 		dataType: string
+		isHidden
 		lineageTag: b1627385-9faa-416d-e425-6f708293a4b5
 		summarizeBy: none
 		sourceColumn: MonthKey
@@ -80,3 +80,4 @@ table ChartAxis
 				    )
 				in
 				    Source
+

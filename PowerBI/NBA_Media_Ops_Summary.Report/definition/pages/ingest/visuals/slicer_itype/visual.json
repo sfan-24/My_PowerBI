@@ -5,8 +5,8 @@
     "x": -1400,
     "y": 408,
     "z": 6000,
-    "width": 740,
     "height": 32,
+    "width": 740,
     "tabOrder": 120
   },
   "visual": {
@@ -607,13 +607,6 @@
                 }
               }
             },
-            "customizePadding": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
             "bold": {
               "expr": {
                 "Literal": {
@@ -657,13 +650,6 @@
               "expr": {
                 "Literal": {
                   "Value": "'left'"
-                }
-              }
-            },
-            "customizePadding": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
                 }
               }
             },
@@ -713,13 +699,6 @@
                 }
               }
             },
-            "customizePadding": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
             "bold": {
               "expr": {
                 "Literal": {
@@ -763,13 +742,6 @@
               "expr": {
                 "Literal": {
                   "Value": "'left'"
-                }
-              }
-            },
-            "customizePadding": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
                 }
               }
             },
@@ -1197,10 +1169,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "syncGroup": {
-    "groupName": "sgGameType",
-    "fieldChanges": true,
-    "filterChanges": true
   }
 }

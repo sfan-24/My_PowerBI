@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "hint_month",
   "position": {
     "x": 1180,
     "y": 792,
     "z": 2000,
-    "width": 360,
     "height": 22,
+    "width": 360,
     "tabOrder": 81
   },
   "visual": {
@@ -190,7 +190,6 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": false
+    }
   }
 }

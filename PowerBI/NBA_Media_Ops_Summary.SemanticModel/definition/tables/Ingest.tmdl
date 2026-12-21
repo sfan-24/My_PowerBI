@@ -851,7 +851,7 @@ table Ingest
 					MAXX ( VALUES ( Ingest[FileDate] ), CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ) ) )
 				)
 			RETURN
-				"peak " & FORMAT ( peak, "0" ) & IF ( peak = 1, " game in a day", " games in a day" )
+				"peak " & FORMAT ( peak, "0" ) & " / 15 games in a day"
 		lineageTag: 71316d43-c093-42de-aecd-98f5e885c67d
 
 	measure 'Melts subtitle' = FORMAT ( DIVIDE ( [Melts in period], [Files in period] ), "0%" ) & " of all files"
@@ -1122,12 +1122,12 @@ table Ingest
 					IF (
 						ISEMPTY ( items ),
 						"No filters applied – showing all data",
-						CONCATENATEX ( items, [Value], "    " )
+						"Filters applied:   " & CONCATENATEX ( items, [Value], "   " )
 					)
 			```
 		lineageTag: 244486bc-2cb4-4e96-af0a-9c9a53e51ec4
 
-	measure 'Active subtitle' = "of registered"
+	measure 'Active subtitle' = FORMAT ( DIVIDE ( [Active users], COUNTROWS ( AppUsers ), 0 ), "0%" ) & " of registered"
 		lineageTag: bd803877-22ef-49cd-acf3-056459dfcb2e
 
 	measure 'Today subtitle' = ```
@@ -1628,10 +1628,10 @@ table Ingest
 			```
 		lineageTag: 133c36ec-0d73-458f-89bd-cfcdda8749eb
 
-	measure 'Registered users' = "-"
+	measure 'Registered users' = COUNTROWS ( AppUsers )
 		lineageTag: 6fedbd7c-a0ca-4a51-a248-e3312fcbb199
 
-	measure 'Registered subtitle' = "as of latest day"
+	measure 'Registered subtitle' = "as of " & FORMAT ( CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) ), "d mmm yyyy" ) & " Â· 0 deactivated"
 		lineageTag: 7db9e37b-273d-40e7-81c8-057a4a16a737
 
 	measure 'Active users' = ```
@@ -1789,7 +1789,7 @@ table Ingest
 		formatString: #,0.0
 		lineageTag: 9b4cf974-4721-4902-9229-cb0dc14dbe3b
 
-	measure 'Inactive users' = "-"
+	measure 'Inactive users' = MAX ( 0, COUNTROWS ( AppUsers ) - COALESCE ( [Active users], 0 ) )
 		lineageTag: 9022f275-2c9f-4494-9e9c-2dd3824d98f7
 
 	measure 'Inactive subtitle' = "enabled, no login in period"

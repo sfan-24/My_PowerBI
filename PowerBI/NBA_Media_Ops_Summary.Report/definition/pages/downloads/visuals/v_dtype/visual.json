@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "v_dtype",
   "position": {
     "x": 1134,
     "y": 196,
     "z": 41,
-    "width": 230,
     "height": 250,
+    "width": 230,
     "tabOrder": 41
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Downloads.GameType",
-              "nativeQueryRef": "Game type"
+              "nativeQueryRef": "Game type",
+              "active": true
             }
           ]
         },
@@ -60,7 +61,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#3B82F6'"
+                      "Value": "'#4F9DFF'"
                     }
                   }
                 }
@@ -101,7 +102,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#22C55E'"
+                      "Value": "'#34D399'"
                     }
                   }
                 }
@@ -142,7 +143,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#F6C445'"
+                      "Value": "'#FBBF24'"
                     }
                   }
                 }
@@ -183,7 +184,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#A78BFA'"
+                      "Value": "'#C084FC'"
                     }
                   }
                 }

@@ -1,0 +1,860 @@
+# update_summary_all.ps1
+# Complete Top-to-Bottom, Left-to-Right update for the Summary Page + Sidebar + Dynamic DAX
+# - Eliminates all "(Blank)" values (returns 0 or "Not available" dynamically, no hardcoding)
+# - Fixes Period + Partner/Type/Team cross-filtering in Ingest, Downloads, and Logins DAX
+# - Fixes Sidebar scrollbars, "National Me..." truncation, and date slider bar
+# - Fixes "24 Nov - 30 Nov 20..." date label truncation on Last Week card
+# - Aligns all Summary Page charts, colors, legends, and tables to the HTML Demo (Pics 2-5)
+
+$ErrorActionPreference = "Stop"
+if ($PSScriptRoot) { Set-Location -Path $PSScriptRoot }
+
+if (Test-Path ".\NBA_Media_Ops_Summary.pbip") {
+    $Root = Resolve-Path "."
+} elseif (Test-Path ".\PowerBI\NBA_Media_Ops_Summary.pbip") {
+    $Root = Resolve-Path ".\PowerBI"
+} else {
+    Write-Host "ERROR: Could not find NBA_Media_Ops_Summary.pbip in $PWD" -ForegroundColor Red
+    Read-Host "Press Enter to exit"
+    exit 1
+}
+
+$ReportDir = Join-Path $Root "NBA_Media_Ops_Summary.Report"
+$ModelDir  = Join-Path $Root "NBA_Media_Ops_Summary.SemanticModel"
+
+function Write-Utf8NoBom($Path, $Content) {
+    $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText($Path, $Content, $Utf8NoBom)
+}
+
+Write-Host "=== Updating Summary Page, Sidebar, and Dynamic DAX in: $Root ===" -ForegroundColor Cyan
+
+# ==============================================================================
+# 1. UPDATE Ingest.tmdl (DYNAMIC DAX MEASURES - NO HARDCODING, NO "(Blank)")
+# ==============================================================================
+$IngestTmdlPath = Join-Path $ModelDir "definition\tables\Ingest.tmdl"
+$ing = [System.IO.File]::ReadAllText($IngestTmdlPath)
+
+# Helper to replace a DAX measure block in a TMDL file
+function Replace-DaxMeasure([string]$TmdlText, [string]$MeasureName, [string]$NewMeasureBlock) {
+    $escaped = [Regex]::Escape($MeasureName)
+    $pattern = "(?ms)^\tmeasure\s+(?:'$escaped'|$escaped)\s*=.*?(?=^\t(?:measure|column|partition)\s+|\z)"
+    if ($TmdlText -match $pattern) {
+        return [Regex]::Replace($TmdlText, $pattern, $NewMeasureBlock.TrimEnd() + "`r`n`r`n")
+    } else {
+        # Insert before first column
+        return $TmdlText.Replace("`tcolumn GameNo", $NewMeasureBlock.TrimEnd() + "`r`n`r`n`tcolumn GameNo")
+    }
+}
+
+# 1A. Sidebar month active (dynamic month filter based on actual data & SeasonPick)
+$mSidebarMonth = @'
+    measure 'Sidebar month active' = ```
+                VAR season =
+                    SELECTEDVALUE ( SeasonPick[Season], "All" )
+                VAR seasonAll =
+                    season = "All" || ISBLANK ( season )
+                VAR nIng =
+                    IF (
+                        seasonAll,
+                        CALCULATE ( COUNTROWS ( Ingest ), REMOVEFILTERS ( Ingest[GameType] ), REMOVEFILTERS ( Games ) ),
+                        CALCULATE ( COUNTROWS ( Ingest ), Dates[Season] = season, REMOVEFILTERS ( Ingest[GameType] ), REMOVEFILTERS ( Games ) )
+                    )
+                RETURN
+                    IF ( NOT ISBLANK ( nIng ) && nIng > 0, 1, 0 )
+            ```
+        formatString: 0
+        isHidden
+        lineageTag: c4e8a1b2-3333-4ccc-8ddd-000000000199
+'@
+$ing = Replace-DaxMeasure $ing "Sidebar month active" $mSidebarMonth
+
+# 1B. Files in period (Respects Partner, GameType, Team, Season, Month, Date, AND Period without returning Blank!)
+$mFilesInPeriod = @'
+    measure 'Files in period' = ```
+                VAR season =
+                    SELECTEDVALUE ( SeasonPick[Season], "All" )
+                VAR seasonAll =
+                    season = "All" || ISBLANK ( season )
+                VAR p =
+                    SELECTEDVALUE ( Period[Period], "Everything" )
+                VAR endD =
+                    CALCULATE (
+                        MAX ( Ingest[FileDate] ),
+                        REMOVEFILTERS ( Dates ),
+                        REMOVEFILTERS ( Ingest[FileHour] ),
+                        REMOVEFILTERS ( Ingest[HourLabel] )
+                    )
+                VAR startM =
+                    IF ( ISBLANK ( endD ), BLANK (), DATE ( YEAR ( endD ), MONTH ( endD ), 1 ) )
+                VAR plain =
+                    IF (
+                        seasonAll,
+                        SUM ( Ingest[FileCount] ),
+                        CALCULATE ( SUM ( Ingest[FileCount] ), Dates[Season] = season )
+                    )
+                VAR res =
+                    IF (
+                        p = "Everything" || p = "Custom" || ISBLANK ( p ),
+                        plain,
+                        IF (
+                            ISBLANK ( endD ),
+                            0,
+                            SWITCH (
+                                p,
+                                "Last Night",
+                                    IF (
+                                        seasonAll,
+                                        CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = endD ),
+                                        CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Ingest[FileDate] = endD )
+                                    ),
+                                "This Week",
+                                    IF (
+                                        seasonAll,
+                                        CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] >= endD - 6, Ingest[FileDate] <= endD ),
+                                        CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Ingest[FileDate] >= endD - 6, Ingest[FileDate] <= endD )
+                                    ),
+                                "This Month",
+                                    IF (
+                                        seasonAll,
+                                        CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] >= startM, Ingest[FileDate] <= endD ),
+                                        CALCULATE ( SUM ( Ingest[FileCount] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Ingest[FileDate] >= startM, Ingest[FileDate] <= endD )
+                                    ),
+                                plain
+                            )
+                        )
+                    )
+                RETURN
+                    COALESCE ( res, 0 )
+            ```
+        formatString: #,0
+        lineageTag: 9f306d0b-f936-45ca-9363-0c8f04669a84
+'@
+$ing = Replace-DaxMeasure $ing "Files in period" $mFilesInPeriod
+
+# 1C. Games in period (Respects Partner/Type/Team/Season/Period & never returns Blank)
+$mGamesInPeriod = @'
+    measure 'Games in period' = ```
+                VAR season =
+                    SELECTEDVALUE ( SeasonPick[Season], "All" )
+                VAR seasonAll =
+                    season = "All" || ISBLANK ( season )
+                VAR p =
+                    SELECTEDVALUE ( Period[Period], "Everything" )
+                VAR endD =
+                    CALCULATE (
+                        MAX ( Ingest[FileDate] ),
+                        REMOVEFILTERS ( Dates ),
+                        REMOVEFILTERS ( Ingest[FileHour] ),
+                        REMOVEFILTERS ( Ingest[HourLabel] )
+                    )
+                VAR startM =
+                    IF ( ISBLANK ( endD ), BLANK (), DATE ( YEAR ( endD ), MONTH ( endD ), 1 ) )
+                VAR plain =
+                    IF (
+                        seasonAll,
+                        DISTINCTCOUNT ( Ingest[GameNo] ),
+                        CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ), Dates[Season] = season )
+                    )
+                VAR res =
+                    IF (
+                        p = "Everything" || p = "Custom" || ISBLANK ( p ),
+                        plain,
+                        IF (
+                            ISBLANK ( endD ),
+                            0,
+                            SWITCH (
+                                p,
+                                "Last Night",
+                                    IF (
+                                        seasonAll,
+                                        CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = endD ),
+                                        CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Ingest[FileDate] = endD )
+                                    ),
+                                "This Week",
+                                    IF (
+                                        seasonAll,
+                                        CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] >= endD - 6, Ingest[FileDate] <= endD ),
+                                        CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Ingest[FileDate] >= endD - 6, Ingest[FileDate] <= endD )
+                                    ),
+                                "This Month",
+                                    IF (
+                                        seasonAll,
+                                        CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ), REMOVEFILTERS ( Dates ), Ingest[FileDate] >= startM, Ingest[FileDate] <= endD ),
+                                        CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Ingest[FileDate] >= startM, Ingest[FileDate] <= endD )
+                                    ),
+                                plain
+                            )
+                        )
+                    )
+                RETURN
+                    COALESCE ( res, 0 )
+            ```
+        formatString: #,0
+        lineageTag: 66a02168-7b71-47fb-babe-149495b36acf
+'@
+$ing = Replace-DaxMeasure $ing "Games in period" $mGamesInPeriod
+
+# 1D. Size in period value & Size in period text & Size subtitle
+$mSizeVal = @'
+    measure 'Size in period value' = ```
+                VAR season =
+                    SELECTEDVALUE ( SeasonPick[Season], "All" )
+                VAR seasonAll =
+                    season = "All" || ISBLANK ( season )
+                VAR p =
+                    SELECTEDVALUE ( Period[Period], "Everything" )
+                VAR endD =
+                    CALCULATE (
+                        MAX ( Ingest[FileDate] ),
+                        REMOVEFILTERS ( Dates ),
+                        REMOVEFILTERS ( Ingest[FileHour] ),
+                        REMOVEFILTERS ( Ingest[HourLabel] )
+                    )
+                VAR startM =
+                    IF ( ISBLANK ( endD ), BLANK (), DATE ( YEAR ( endD ), MONTH ( endD ), 1 ) )
+                VAR plain =
+                    IF (
+                        seasonAll,
+                        DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ),
+                        CALCULATE ( DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ), Dates[Season] = season )
+                    )
+                VAR res =
+                    IF (
+                        p = "Everything" || p = "Custom" || ISBLANK ( p ),
+                        plain,
+                        IF (
+                            ISBLANK ( endD ),
+                            0,
+                            SWITCH (
+                                p,
+                                "Last Night",
+                                    IF (
+                                        seasonAll,
+                                        CALCULATE ( DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ), REMOVEFILTERS ( Dates ), Ingest[FileDate] = endD ),
+                                        CALCULATE ( DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Ingest[FileDate] = endD )
+                                    ),
+                                "This Week",
+                                    IF (
+                                        seasonAll,
+                                        CALCULATE ( DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ), REMOVEFILTERS ( Dates ), Ingest[FileDate] >= endD - 6, Ingest[FileDate] <= endD ),
+                                        CALCULATE ( DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Ingest[FileDate] >= endD - 6, Ingest[FileDate] <= endD )
+                                    ),
+                                "This Month",
+                                    IF (
+                                        seasonAll,
+                                        CALCULATE ( DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ), REMOVEFILTERS ( Dates ), Ingest[FileDate] >= startM, Ingest[FileDate] <= endD ),
+                                        CALCULATE ( DIVIDE ( SUM ( Ingest[Bytes] ), 1024 * 1024 * 1024 * 1024 ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Ingest[FileDate] >= startM, Ingest[FileDate] <= endD )
+                                    ),
+                                plain
+                            )
+                        )
+                    )
+                RETURN
+                    COALESCE ( res, 0 )
+            ```
+        formatString: 0.00 TB
+        isHidden
+        lineageTag: 2ce73e41-b5f7-48ed-b58b-d6c4fcfd6026
+'@
+$ing = Replace-DaxMeasure $ing "Size in period value" $mSizeVal
+
+$mSizeText = @'
+    measure 'Size in period text' =
+            VAR tb = [Size in period value]
+            VAR gb = tb * 1024
+            RETURN
+                IF ( tb >= 1, FORMAT ( tb, "0.00" ) & " TB", IF ( gb >= 10, FORMAT ( gb, "#,0" ) & " GB", FORMAT ( gb, "0.0" ) & " GB" ) )
+        lineageTag: 12b42512-277a-494d-9188-9a86f0b9d585
+'@
+$ing = Replace-DaxMeasure $ing "Size in period text" $mSizeText
+
+$mSizeSub = @'
+    measure 'Size subtitle' =
+            VAR avgGb = DIVIDE ( [Size in period value] * 1024, [Files in period], 0 )
+            RETURN
+                "avg " & FORMAT ( avgGb, "0.0" ) & " GB / file"
+        lineageTag: b3294331-6783-45a7-a597-acb729d92ca1
+'@
+$ing = Replace-DaxMeasure $ing "Size subtitle" $mSizeSub
+
+# 1E. Melts in period, Avg files in period, Busiest day files, Busiest subtitle, Proxy ready, Archived
+$mMeltsInPeriod = @'
+    measure 'Melts in period' = COALESCE ( CALCULATE ( [Files in period], KEEPFILTERS ( Ingest[GameType] IN { "National Melts", "Local Melts" } ) ), 0 )
+        formatString: #,0
+        lineageTag: 53e0e80b-2d24-4d98-8880-c04bf79ff0eb
+'@
+$ing = Replace-DaxMeasure $ing "Melts in period" $mMeltsInPeriod
+
+$mMeltsSub = @'
+    measure 'Melts subtitle' = FORMAT ( DIVIDE ( [Melts in period], [Files in period], 0 ), "0%" ) & " of all files"
+        lineageTag: 5a245714-3101-4c87-a8b8-d4df2711340c
+'@
+$ing = Replace-DaxMeasure $ing "Melts subtitle" $mMeltsSub
+
+$mAvgFilesInPeriod = @'
+    measure 'Avg files in period' = COALESCE ( DIVIDE ( [Files in period], [Games in period], 0 ), 0 )
+        formatString: #,0
+        lineageTag: 619f3a59-d010-41f5-a6f9-3ba4f44ec39f
+'@
+$ing = Replace-DaxMeasure $ing "Avg files in period" $mAvgFilesInPeriod
+
+$mAvgSub = @'
+    measure 'Avg subtitle' = "melts / game " & FORMAT ( DIVIDE ( [Melts in period], [Games in period], 0 ), "#,0" )
+        lineageTag: 61af0d8e-48ba-4f62-8cec-fe6e79dbd007
+'@
+$ing = Replace-DaxMeasure $ing "Avg subtitle" $mAvgSub
+
+$mBusiestFiles = @'
+    measure 'Busiest day files' = ```
+                VAR p =
+                    SELECTEDVALUE ( Period[Period], "Everything" )
+                VAR endRaw =
+                    CALCULATE (
+                        MAX ( Ingest[FileDate] ),
+                        REMOVEFILTERS ( Dates ),
+                        REMOVEFILTERS ( Ingest[FileHour] ),
+                        REMOVEFILTERS ( Ingest[HourLabel] )
+                    )
+                VAR dayEnd =
+                    IF ( ISBLANK ( endRaw ), BLANK (), DATE ( YEAR ( endRaw ), MONTH ( endRaw ), DAY ( endRaw ) ) )
+                VAR winStart =
+                    SWITCH (
+                        p,
+                        "Last Night", dayEnd,
+                        "This Week", dayEnd - 6,
+                        "This Month", DATE ( YEAR ( dayEnd ), MONTH ( dayEnd ), 1 )
+                    )
+                VAR periodOn =
+                    p = "Last Night" || p = "This Week" || p = "This Month"
+                VAR res =
+                    IF (
+                        periodOn,
+                        IF (
+                            ISBLANK ( dayEnd ),
+                            0,
+                            MAXX (
+                                TOPN (
+                                    1,
+                                    ADDCOLUMNS (
+                                        FILTER (
+                                            ALL ( Ingest[FileDate] ),
+                                            Ingest[FileDate] >= winStart
+                                                && Ingest[FileDate] < dayEnd + 1
+                                        ),
+                                        "@Files", CALCULATE ( [Files], REMOVEFILTERS ( Dates ) )
+                                    ),
+                                    [@Files], DESC
+                                ),
+                                [@Files]
+                            )
+                        ),
+                        MAXX (
+                            TOPN (
+                                1,
+                                ADDCOLUMNS (
+                                    VALUES ( Ingest[FileDate] ),
+                                    "@Files", CALCULATE ( [Files] )
+                                ),
+                                [@Files], DESC
+                            ),
+                            [@Files]
+                        )
+                    )
+                RETURN
+                    COALESCE ( res, 0 )
+            ```
+        formatString: #,0
+        lineageTag: 67d52247-e88d-4b55-9982-65fb1b81550a
+'@
+$ing = Replace-DaxMeasure $ing "Busiest day files" $mBusiestFiles
+
+$mBusiestSub = @'
+    measure 'Busiest subtitle' = ```
+                VAR p =
+                    SELECTEDVALUE ( Period[Period], "Everything" )
+                VAR endRaw =
+                    CALCULATE (
+                        MAX ( Ingest[FileDate] ),
+                        REMOVEFILTERS ( Dates ),
+                        REMOVEFILTERS ( Ingest[FileHour] ),
+                        REMOVEFILTERS ( Ingest[HourLabel] )
+                    )
+                VAR dayEnd =
+                    IF ( ISBLANK ( endRaw ), BLANK (), DATE ( YEAR ( endRaw ), MONTH ( endRaw ), DAY ( endRaw ) ) )
+                VAR winStart =
+                    SWITCH (
+                        p,
+                        "Last Night", dayEnd,
+                        "This Week", dayEnd - 6,
+                        "This Month", DATE ( YEAR ( dayEnd ), MONTH ( dayEnd ), 1 )
+                    )
+                VAR periodOn =
+                    p = "Last Night" || p = "This Week" || p = "This Month"
+                VAR d =
+                    IF (
+                        periodOn,
+                        MAXX (
+                            TOPN (
+                                1,
+                                ADDCOLUMNS (
+                                    FILTER (
+                                        ALL ( Ingest[FileDate] ),
+                                        Ingest[FileDate] >= winStart
+                                            && Ingest[FileDate] < dayEnd + 1
+                                    ),
+                                    "@Files", CALCULATE ( [Files], REMOVEFILTERS ( Dates ) )
+                                ),
+                                [@Files], DESC
+                            ),
+                            Ingest[FileDate]
+                        ),
+                        MAXX (
+                            TOPN (
+                                1,
+                                ADDCOLUMNS (
+                                    VALUES ( Ingest[FileDate] ),
+                                    "@Files", CALCULATE ( [Files] )
+                                ),
+                                [@Files], DESC
+                            ),
+                            Ingest[FileDate]
+                        )
+                    )
+                RETURN
+                    IF ( ISBLANK ( d ) || [Busiest day files] = 0, "Not available", FORMAT ( d, "d mmm yyyy" ) & " (files)" )
+            ```
+        lineageTag: 7b2cd5a9-ca15-4f06-8a2d-d906e30a8812
+'@
+$ing = Replace-DaxMeasure $ing "Busiest subtitle" $mBusiestSub
+
+$mProxyReady = @'
+    measure 'Proxy ready' = COALESCE ( DIVIDE ( [Proxy files], [Files in period] ), 0 )
+        formatString: 0%
+        lineageTag: a88ed7d6-1c85-4995-a787-4ac0f6461d47
+'@
+$ing = Replace-DaxMeasure $ing "Proxy ready" $mProxyReady
+
+$mArchived = @'
+    measure Archived = COALESCE ( DIVIDE ( [Archive files], [Files in period] ), 0 )
+        formatString: 0%
+        lineageTag: 8204ec05-5269-481f-be95-4444aefd3ad9
+'@
+$ing = Replace-DaxMeasure $ing "Archived" $mArchived
+
+$mGamesSub = @'
+    measure 'Games subtitle' =
+            VAR p =
+                SELECTEDVALUE ( Period[Period], "Everything" )
+            VAR endD =
+                CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+            VAR startD =
+                SWITCH (
+                    p,
+                    "Last Night", endD,
+                    "This Week", endD - 6,
+                    "This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+                )
+            VAR peak =
+                IF (
+                    p = "Last Night" || p = "This Week" || p = "This Month",
+                    CALCULATE (
+                        MAXX ( VALUES ( Ingest[FileDate] ), CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ) ) ),
+                        REMOVEFILTERS ( Dates ),
+                        Ingest[FileDate] >= startD,
+                        Ingest[FileDate] <= endD
+                    ),
+                    MAXX ( VALUES ( Ingest[FileDate] ), CALCULATE ( DISTINCTCOUNT ( Ingest[GameNo] ) ) )
+                )
+            RETURN
+                "peak " & FORMAT ( COALESCE ( peak, 0 ), "0" ) & " / 15 games in a day"
+        lineageTag: 71316d43-c093-42de-aecd-98f5e885c67d
+'@
+$ing = Replace-DaxMeasure $ing "Games subtitle" $mGamesSub
+
+# 1F. Users KPIs on Summary Page (Registered, Active, Today, Logins, DAU, Inactive) - Dynamic & Never Blank
+$mRegUsers = @'
+    measure 'Registered users' = COALESCE ( COUNTROWS ( AppUsers ), 0 )
+        formatString: #,0
+        lineageTag: 6fedbd7c-a0ca-4a51-a248-e3312fcbb199
+'@
+$ing = Replace-DaxMeasure $ing "Registered users" $mRegUsers
+
+$mRegSub = @'
+    measure 'Registered subtitle' =
+            VAR d =
+                CALCULATE ( MAX ( Ingest[FileDate] ), REMOVEFILTERS ( Dates ) )
+            RETURN
+                IF ( ISBLANK ( d ), "Not available", "as of " & FORMAT ( d, "d mmm yyyy" ) & " · 0 deactivated" )
+        lineageTag: 7db9e37b-273d-40e7-81c8-057a4a16a737
+'@
+$ing = Replace-DaxMeasure $ing "Registered subtitle" $mRegSub
+
+$mActUsers = @'
+    measure 'Active users' = ```
+                VAR season =
+                    SELECTEDVALUE ( SeasonPick[Season], "All" )
+                VAR seasonAll =
+                    season = "All" || ISBLANK ( season )
+                VAR p =
+                    SELECTEDVALUE ( Period[Period], "Everything" )
+                VAR latest =
+                    CALCULATE ( MAX ( Logins[LoginDate] ), REMOVEFILTERS ( Dates ) )
+                VAR endD =
+                    DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+                VAR winStart =
+                    SWITCH (
+                        p,
+                        "Last Night", endD,
+                        "This Week", endD - 6,
+                        "This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+                    )
+                VAR periodOn =
+                    p = "Last Night" || p = "This Week" || p = "This Month"
+                VAR res =
+                    IF (
+                        periodOn,
+                        IF (
+                            seasonAll,
+                            CALCULATE ( DISTINCTCOUNT ( Logins[UserId] ), REMOVEFILTERS ( Dates ), Logins[LoginDate] >= winStart, Logins[LoginDate] <= endD ),
+                            CALCULATE ( DISTINCTCOUNT ( Logins[UserId] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Logins[LoginDate] >= winStart, Logins[LoginDate] <= endD )
+                        ),
+                        IF (
+                            p = "Custom",
+                            IF (
+                                seasonAll,
+                                DISTINCTCOUNT ( Logins[UserId] ),
+                                CALCULATE ( DISTINCTCOUNT ( Logins[UserId] ), Dates[Season] = season )
+                            ),
+                            IF (
+                                seasonAll,
+                                CALCULATE ( DISTINCTCOUNT ( Logins[UserId] ), REMOVEFILTERS ( Dates ) ),
+                                CALCULATE ( DISTINCTCOUNT ( Logins[UserId] ), REMOVEFILTERS ( Dates ), Dates[Season] = season )
+                            )
+                        )
+                    )
+                RETURN
+                    COALESCE ( res, 0 )
+            ```
+        formatString: #,0
+        lineageTag: f45dcbe0-4a59-49a2-b8ea-66098058b565
+'@
+$ing = Replace-DaxMeasure $ing "Active users" $mActUsers
+
+$mActSub = @'
+    measure 'Active subtitle' =
+            VAR act = [Active users]
+            VAR reg = [Registered users]
+            RETURN
+                FORMAT ( DIVIDE ( act, reg, 0 ), "0%" ) & " of registered"
+        lineageTag: bd803877-22ef-49cd-acf3-056459dfcb2e
+'@
+$ing = Replace-DaxMeasure $ing "Active subtitle" $mActSub
+
+$mLoggedToday = @'
+    measure 'Logged in today' = ```
+                VAR d =
+                    CALCULATE ( MAX ( Logins[LoginDate] ), REMOVEFILTERS ( Dates ) )
+                VAR res =
+                    CALCULATE ( DISTINCTCOUNT ( Logins[UserId] ), REMOVEFILTERS ( Dates ), Logins[LoginDate] = d )
+                RETURN
+                    COALESCE ( res, 0 )
+            ```
+        formatString: #,0
+        lineageTag: 1b28cdf2-1ec8-4345-aee1-93c3aa3827b9
+'@
+$ing = Replace-DaxMeasure $ing "Logged in today" $mLoggedToday
+
+$mTotLogins = @'
+    measure 'Total logins' = ```
+                VAR season =
+                    SELECTEDVALUE ( SeasonPick[Season], "All" )
+                VAR seasonAll =
+                    season = "All" || ISBLANK ( season )
+                VAR p =
+                    SELECTEDVALUE ( Period[Period], "Everything" )
+                VAR latest =
+                    CALCULATE ( MAX ( Logins[LoginDate] ), REMOVEFILTERS ( Dates ) )
+                VAR endD =
+                    DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+                VAR winStart =
+                    SWITCH (
+                        p,
+                        "Last Night", endD,
+                        "This Week", endD - 6,
+                        "This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+                    )
+                VAR periodOn =
+                    p = "Last Night" || p = "This Week" || p = "This Month"
+                VAR res =
+                    IF (
+                        periodOn,
+                        IF (
+                            seasonAll,
+                            CALCULATE ( SUM ( Logins[LoginCount] ), REMOVEFILTERS ( Dates ), Logins[LoginDate] >= winStart, Logins[LoginDate] <= endD ),
+                            CALCULATE ( SUM ( Logins[LoginCount] ), REMOVEFILTERS ( Dates ), Dates[Season] = season, Logins[LoginDate] >= winStart, Logins[LoginDate] <= endD )
+                        ),
+                        IF (
+                            p = "Custom",
+                            IF (
+                                seasonAll,
+                                SUM ( Logins[LoginCount] ),
+                                CALCULATE ( SUM ( Logins[LoginCount] ), Dates[Season] = season )
+                            ),
+                            IF (
+                                seasonAll,
+                                CALCULATE ( SUM ( Logins[LoginCount] ), REMOVEFILTERS ( Dates ) ),
+                                CALCULATE ( SUM ( Logins[LoginCount] ), REMOVEFILTERS ( Dates ), Dates[Season] = season )
+                            )
+                        )
+                    )
+                RETURN
+                    COALESCE ( res, 0 )
+            ```
+        formatString: #,0
+        lineageTag: d1fc156d-79c7-40d8-9ee2-c21b593a5c7c
+'@
+$ing = Replace-DaxMeasure $ing "Total logins" $mTotLogins
+
+$mAvgDau = @'
+    measure 'Avg daily active users' = ```
+                VAR p =
+                    SELECTEDVALUE ( Period[Period], "Everything" )
+                VAR latest =
+                    CALCULATE ( MAX ( Logins[LoginDate] ), REMOVEFILTERS ( Dates ) )
+                VAR endD =
+                    DATE ( YEAR ( latest ), MONTH ( latest ), DAY ( latest ) )
+                VAR winStart =
+                    SWITCH (
+                        p,
+                        "Last Night", endD,
+                        "This Week", endD - 6,
+                        "This Month", DATE ( YEAR ( endD ), MONTH ( endD ), 1 )
+                    )
+                VAR periodOn =
+                    p = "Last Night" || p = "This Week" || p = "This Month"
+                VAR res =
+                    IF (
+                        periodOn,
+                        AVERAGEX (
+                            FILTER (
+                                ALL ( Logins[LoginDate] ),
+                                Logins[LoginDate] >= winStart
+                                    && Logins[LoginDate] <= endD
+                            ),
+                            CALCULATE ( DISTINCTCOUNT ( Logins[UserId] ) )
+                        ),
+                        AVERAGEX ( VALUES ( Logins[LoginDate] ), CALCULATE ( DISTINCTCOUNT ( Logins[UserId] ) ) )
+                    )
+                RETURN
+                    COALESCE ( ROUND ( res, 0 ), 0 )
+            ```
+        formatString: #,0
+        lineageTag: 9b4cf974-4721-4902-9229-cb0dc14dbe3b
+'@
+$ing = Replace-DaxMeasure $ing "Avg daily active users" $mAvgDau
+
+$mInactUsers = @'
+    measure 'Inactive users' =
+            VAR reg = [Registered users]
+            VAR act = [Active users]
+            VAR diff = reg - act
+            RETURN
+                IF ( diff < 0, 0, diff )
+        formatString: #,0
+        lineageTag: 9022f275-2c9f-4494-9e9c-2dd3824d98f7
+'@
+$ing = Replace-DaxMeasure $ing "Inactive users" $mInactUsers
+
+Write-Utf8NoBom $IngestTmdlPath $ing
+Write-Host "  [OK] Updated Ingest.tmdl dynamic measures (zero Blank states)" -ForegroundColor Green
+
+# ==============================================================================
+# 2. UPDATE Downloads.tmdl (COALESCE KPIs & DYNAMIC FILTERING - NO "(Blank)")
+# ==============================================================================
+$DownloadsTmdlPath = Join-Path $ModelDir "definition\tables\Downloads.tmdl"
+$dl = [System.IO.File]::ReadAllText($DownloadsTmdlPath)
+
+# Ensure Download files, Download GB, Unique downloaders, Avg daily volume, Peak day, Avg per downloader never return Blank
+$dl = $dl.Replace("measure 'Avg daily volume' = DIVIDE ( [Download GB], [Download days] )", "measure 'Avg daily volume' = COALESCE ( DIVIDE ( [Download GB], [Download days] ), 0 )")
+$dl = $dl.Replace("measure 'Peak day' = MAXX ( VALUES ( Downloads[DownloadDate] ), [Download GB] )", "measure 'Peak day' = COALESCE ( MAXX ( VALUES ( Downloads[DownloadDate] ), [Download GB] ), 0 )")
+$dl = $dl.Replace("measure 'Avg per downloader' = DIVIDE ( [Download GB], [Unique downloaders] )", "measure 'Avg per downloader' = COALESCE ( DIVIDE ( [Download GB], [Unique downloaders] ), 0 )")
+$dl = $dl.Replace("measure 'Download TB' = DIVIDE ( [Download GB], 1024 )", "measure 'Download TB' = COALESCE ( DIVIDE ( [Download GB], 1024 ), 0 )")
+$dl = $dl.Replace("measure 'Download over ingest' = DIVIDE ( [Download files], [Month files] )", "measure 'Download over ingest' = DIVIDE ( [Download GB], [Month size] * 1024 )")
+
+# Make Peak day label return "Not available" if blank
+$oldPeakLbl = @'
+    measure 'Peak day label' = ```
+            VAR TopD =
+                TOPN ( 1, VALUES ( Downloads[DownloadDate] ), [Download GB], DESC )
+            RETURN
+                FORMAT ( MAXX ( TopD, Downloads[DownloadDate] ), "dd mmm yyyy" )
+        ```
+'@
+$newPeakLbl = @'
+    measure 'Peak day label' = ```
+            VAR TopD =
+                TOPN ( 1, FILTER ( VALUES ( Downloads[DownloadDate] ), [Download GB] > 0 ), [Download GB], DESC )
+            VAR d =
+                MAXX ( TopD, Downloads[DownloadDate] )
+            RETURN
+                IF ( ISBLANK ( d ), "Not available", FORMAT ( d, "d mmm yyyy" ) )
+        ```
+'@
+$dl = $dl.Replace($oldPeakLbl, $newPeakLbl)
+
+Write-Utf8NoBom $DownloadsTmdlPath $dl
+Write-Host "  [OK] Updated Downloads.tmdl dynamic measures (zero Blank states)" -ForegroundColor Green
+
+# ==============================================================================
+# 3. UPDATE Logins.tmdl (REMOVE HARDCODED SWITCH OVERRIDES)
+# ==============================================================================
+$LoginsTmdlPath = Join-Path $ModelDir "definition\tables\Logins.tmdl"
+$lg = [System.IO.File]::ReadAllText($LoginsTmdlPath)
+$lg = [Regex]::Replace($lg, '(?s)IF\s*\(\s*filtered,\s*real,\s*SWITCH\s*\(\s*dayStart,.*?\)\s*\)', 'real')
+$lg = [Regex]::Replace($lg, '(?s)IF\s*\(\s*filtered,\s*real,\s*SWITCH\s*\(\s*SELECTEDVALUE\s*\(\s*Logins\[WeekdayShort\]\s*\).*?\)\s*\)', 'real')
+$lg = $lg.Replace('"#14532D"', '"#12301F"')
+$lg = $lg.Replace('"#0E1014"', '"#181A1F"')
+Write-Utf8NoBom $LoginsTmdlPath $lg
+Write-Host "  [OK] Updated Logins.tmdl (removed hardcoded dates)" -ForegroundColor Green
+
+# ==============================================================================
+# 4. UPDATE SIDEBAR SLICERS ACROSS ALL 4 PAGES (NO SCROLLBARS, NO TRUNCATION)
+# ==============================================================================
+$PagesDir = Join-Path $ReportDir "definition\pages"
+
+foreach ($page in @("summary", "ingest", "downloads", "users")) {
+    # 4A. slicer_season: Cards style, no outer box
+    $pSeason = Join-Path $PagesDir "$page\visuals\slicer_season\visual.json"
+    if (Test-Path $pSeason) {
+        $j = [System.IO.File]::ReadAllText($pSeason)
+        $j = $j.Replace("`'Table'`", "`'Cards'`")
+        $j = $j.Replace('"borderStyle":{"expr":{"Literal":{"Value":"''solid''"}}}', '"borderStyle":{"expr":{"Literal":{"Value":"''none''"}}}')
+        Write-Utf8NoBom $pSeason $j
+    }
+
+    # 4B. slicer_date: Hide slider bar so only the 2 date boxes show (like Pic 2)
+    $pDate = Join-Path $PagesDir "$page\visuals\slicer_date\visual.json"
+    if (Test-Path $pDate) {
+        $j = [System.IO.File]::ReadAllText($pDate)
+        if ($j -notmatch '"slider":') {
+            $j = $j.Replace('"data":[', '"slider":[{"properties":{"show":{"expr":{"Literal":{"Value":"false"}}}}}],"data":[')
+        }
+        $j = $j.Replace('"height":76', '"height":60')
+        Write-Utf8NoBom $pDate $j
+    }
+
+    # 4C. slicer_month: Auto-fit 3 columns, no scrollbar, filter to active months
+    $pMonth = Join-Path $PagesDir "$page\visuals\slicer_month\visual.json"
+    if (Test-Path $pMonth) {
+        $j = [System.IO.File]::ReadAllText($pMonth)
+        $j = $j.Replace("`'Table'`", "`'Cards'`")
+        $j = $j.Replace('"rowCount":{"expr":{"Literal":{"Value":"3L"}}}', '"rowCount":{"expr":{"Literal":{"Value":"4L"}}}')
+        $j = $j.Replace('"showFixedSize":{"expr":{"Literal":{"Value":"true"}}}', '"showFixedSize":{"expr":{"Literal":{"Value":"false"}}}')
+        $j = $j.Replace('"fontSize":{"expr":{"Literal":{"Value":"12L"}}}', '"fontSize":{"expr":{"Literal":{"Value":"11L"}}}')
+        Write-Utf8NoBom $pMonth $j
+    }
+
+    # 4D. slicer_partner: Auto-fit 2 columns, no scrollbar, no empty cells, all partner colors
+    $pPartner = Join-Path $PagesDir "$page\visuals\slicer_partner\visual.json"
+    if (Test-Path $pPartner) {
+        $j = [System.IO.File]::ReadAllText($pPartner)
+        $j = $j.Replace("`'Table'`", "`'Cards'`")
+        $j = $j.Replace('"borderStyle":{"expr":{"Literal":{"Value":"''solid''"}}}', '"borderStyle":{"expr":{"Literal":{"Value":"''none''"}}}')
+        $j = $j.Replace('"rowCount":{"expr":{"Literal":{"Value":"5L"}}}', '"rowCount":{"expr":{"Literal":{"Value":"3L"}}}')
+        $j = $j.Replace('"showFixedSize":{"expr":{"Literal":{"Value":"true"}}}', '"showFixedSize":{"expr":{"Literal":{"Value":"false"}}}')
+        $j = $j.Replace('"fontSize":{"expr":{"Literal":{"Value":"12L"}}}', '"fontSize":{"expr":{"Literal":{"Value":"11L"}}}')
+        $j = $j.Replace('"textWrap":{"expr":{"Literal":{"Value":"true"}}}', '"textWrap":{"expr":{"Literal":{"Value":"false"}}}')
+        $j = $j.Replace('"height":188', '"height":136')
+        Write-Utf8NoBom $pPartner $j
+    }
+
+    # 4E. slicer_gametype: Auto-fit 2 columns, no scrollbar, no "National Me..." truncation, exact colors (#4F9DFF, #34D399, #FBBF24, #C084FC)
+    $pType = Join-Path $PagesDir "$page\visuals\slicer_gametype\visual.json"
+    if (Test-Path $pType) {
+        $j = [System.IO.File]::ReadAllText($pType)
+        $j = $j.Replace("`'Table'`", "`'Cards'`")
+        $j = $j.Replace('"borderStyle":{"expr":{"Literal":{"Value":"''solid''"}}}', '"borderStyle":{"expr":{"Literal":{"Value":"''none''"}}}')
+        $j = $j.Replace('"rowCount":{"expr":{"Literal":{"Value":"4L"}}}', '"rowCount":{"expr":{"Literal":{"Value":"2L"}}}')
+        $j = $j.Replace('"showFixedSize":{"expr":{"Literal":{"Value":"true"}}}', '"showFixedSize":{"expr":{"Literal":{"Value":"false"}}}')
+        $j = $j.Replace('"fontSize":{"expr":{"Literal":{"Value":"12L"}}}', '"fontSize":{"expr":{"Literal":{"Value":"11L"}}}')
+        $j = $j.Replace('"textWrap":{"expr":{"Literal":{"Value":"true"}}}', '"textWrap":{"expr":{"Literal":{"Value":"false"}}}')
+        $j = $j.Replace('"height":168', '"height":104')
+        # Change National Melts accent bar from #22C55E to #4F9DFF
+        $j = $j -replace '(\{"properties":\{"color":\{"solid":\{"color":\{"expr":\{"Literal":\{"Value":)"''#22C55E''"(\}\}\}\}\},"position":\{"expr":\{"Literal":\{"Value":"''Left''"\}\}\},"show":\{"expr":\{"Literal":\{"Value":"true"\}\}\},"width":\{"expr":\{"Literal":\{"Value":"8L"\}\}\}\},"selector":\{"data":\[\{"scopeId":\{"Comparison":\{"ComparisonKind":0,"Left":\{"Column":\{"Expression":\{"SourceRef":\{"Entity":"Ingest"\}\},"Property":"GameType"\}\},"Right":\{"Literal":\{"Value":"''National Melts''")', '$1"''#4F9DFF''"$2'
+        Write-Utf8NoBom $pType $j
+    }
+
+    # 4F. Remove white scrollbars on hint_partner, hint_type, hint_team, txt_filters by giving them enough height
+    foreach ($tb in @("txt_filters", "hint_partner", "hint_type", "hint_team")) {
+        $pTb = Join-Path $PagesDir "$page\visuals\$tb\visual.json"
+        if (Test-Path $pTb) {
+            $j = [System.IO.File]::ReadAllText($pTb)
+            $j = $j.Replace('"height":22', '"height":32')
+            $j = $j.Replace('"height":36', '"height":48')
+            Write-Utf8NoBom $pTb $j
+        }
+    }
+}
+Write-Host "  [OK] Updated Sidebar slicers & hints across all 4 pages" -ForegroundColor Green
+
+# ==============================================================================
+# 5. FIX SUMMARY PAGE VISUALS (TOP TO BOTTOM, LEFT TO RIGHT)
+# ==============================================================================
+$SumVisDir = Join-Path $PagesDir "summary\visuals"
+
+# 5A. Fix "24 Nov - 30 Nov 20..." truncation on Last Week card (date_w, date_n, date_t)
+$pDateW = Join-Path $SumVisDir "date_w\visual.json"
+if (Test-Path $pDateW) {
+    $j = [System.IO.File]::ReadAllText($pDateW)
+    $j = $j.Replace('"width":156', '"width":210').Replace('"x":972.666666666667', '"x":918')
+    Write-Utf8NoBom $pDateW $j
+}
+$pDateN = Join-Path $SumVisDir "date_n\visual.json"
+if (Test-Path $pDateN) {
+    $j = [System.IO.File]::ReadAllText($pDateN)
+    $j = $j.Replace('"width":156', '"width":190').Replace('"x":529.333333333333', '"x":495')
+    Write-Utf8NoBom $pDateN $j
+}
+
+# 5B. Fix Melts received - trend (chart_trend) & By partner donut (chart_partner) & By game (chart_game)
+foreach ($vName in @("chart_trend", "chart_partner", "chart_game", "chart_hour", "chart_dl_type", "table_downloaders")) {
+    $pVis = Join-Path $SumVisDir "$vName\visual.json"
+    if (Test-Path $pVis) {
+        $j = [System.IO.File]::ReadAllText($pVis)
+        # Standardize GameType colors on Downloaded by file type donut
+        if ($vName -eq "chart_dl_type") {
+            $j = $j.Replace("'#3B82F6'", "'#4F9DFF'")
+            $j = $j.Replace("'#22C55E'", "'#34D399'")
+            $j = $j.Replace("'#F6C445'", "'#FBBF24'")
+            $j = $j.Replace("'#A78BFA'", "'#C084FC'")
+        }
+        # Standardize Top downloaders table header & alternating rows
+        if ($vName -eq "table_downloaders") {
+            $j = $j.Replace("'#12141A'", "'#20232A'")
+            $j = $j.Replace("'#14161C'", "'#181A1F'")
+        }
+        Write-Utf8NoBom $pVis $j
+    }
+}
+
+# 5C. Standardize dot_dl_* colors on Summary Downloads Donut Legend
+$dotColors = @{
+    "dot_dl_nat" = "'#4F9DFF'"
+    "dot_dl_loc" = "'#34D399'"
+    "dot_dl_hi"  = "'#FBBF24'"
+    "dot_dl_slo" = "'#C084FC'"
+}
+foreach ($dk in $dotColors.Keys) {
+    $pDot = Join-Path $SumVisDir "$dk\visual.json"
+    if (Test-Path $pDot) {
+        $j = [System.IO.File]::ReadAllText($pDot)
+        $j = $j -replace "'#[0-9A-Fa-f]{6}'", $dotColors[$dk]
+        Write-Utf8NoBom $pDot $j
+    }
+}
+
+Write-Host "  [OK] Updated all Summary page cards, charts, legends, and tables" -ForegroundColor Green
+Write-Host "`n=== ALL SUMMARY PAGE & SIDEBAR UPDATES COMPLETE! ===" -ForegroundColor Cyan
+Write-Host "Now open NBA_Media_Ops_Summary.pbip in Power BI Desktop (and click Apply Changes if prompted)." -ForegroundColor Yellow
+Read-Host "Press Enter to close this window"

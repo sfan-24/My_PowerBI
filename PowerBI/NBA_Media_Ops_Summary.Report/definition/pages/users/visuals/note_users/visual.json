@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "note_users",
   "position": {
     "x": 1120,
     "y": 456,
     "z": 9500,
-    "width": 460,
     "height": 36,
+    "width": 460,
     "tabOrder": 16
   },
   "visual": {
@@ -190,7 +190,6 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": false
+    }
   }
 }

@@ -5,8 +5,8 @@
     "x": 736,
     "y": 1568,
     "z": 1620,
-    "width": 154,
     "height": 32,
+    "width": 154,
     "tabOrder": 1620
   },
   "visual": {
@@ -66,13 +66,6 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
-                }
-              }
-            },
-            "alignment": {
-              "expr": {
-                "Literal": {
-                  "Value": "'right'"
                 }
               }
             }
@@ -248,7 +241,6 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": false
+    }
   }
 }

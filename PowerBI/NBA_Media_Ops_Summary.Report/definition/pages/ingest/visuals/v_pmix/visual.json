@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "v_pmix",
   "position": {
     "x": 1148,
     "y": 778,
     "z": 50,
-    "width": 200,
     "height": 200,
+    "width": 200,
     "tabOrder": 48
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Games.Partner",
-              "nativeQueryRef": "Partner"
+              "nativeQueryRef": "Partner",
+              "active": true
             }
           ]
         },
@@ -302,15 +303,7 @@
       ],
       "slices": [
         {
-          "properties": {
-            "innerRadius": {
-              "expr": {
-                "Literal": {
-                  "Value": "80D"
-                }
-              }
-            }
-          }
+          "properties": {}
         }
       ],
       "legend": [

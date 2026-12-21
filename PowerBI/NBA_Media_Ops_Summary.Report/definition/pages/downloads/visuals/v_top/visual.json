@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "v_top",
   "position": {
     "x": 266,
     "y": 488,
     "z": 42,
-    "width": 1330,
     "height": 280,
+    "width": 1330,
     "tabOrder": 42
   },
   "visual": {
@@ -28,6 +28,7 @@
               },
               "queryRef": "AppUsers.UserName",
               "nativeQueryRef": "User",
+              "active": true,
               "displayName": "User"
             }
           ]
@@ -61,7 +62,7 @@
                 "color": {
                   "expr": {
                     "Literal": {
-                      "Value": "'#3B82F6'"
+                      "Value": "'#4F9DFF'"
                     }
                   }
                 }

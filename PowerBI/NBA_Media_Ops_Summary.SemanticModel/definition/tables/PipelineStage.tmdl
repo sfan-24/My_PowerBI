@@ -24,3 +24,4 @@ table PipelineStage
 				    Typed = Table.TransformColumnTypes(Source, {{"Stage", type text}, {"Sort", Int64.Type}})
 				in
 				    Typed
+

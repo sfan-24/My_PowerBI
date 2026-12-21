@@ -2,16 +2,16 @@ table ChartAxisDate
 	lineageTag: c1a2b3d4-5e6f-4789-a012-b3c4d5e6f708
 
 	column Sort
-		isHidden
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: d2b3c4e5-6f70-4890-b123-c4d5e6f70819
 		summarizeBy: none
 		sourceColumn: Sort
 
 	column BridgeDate
-		isHidden
 		dataType: dateTime
+		isHidden
 		formatString: m/d/yyyy
 		lineageTag: e3c4d5f6-7081-4901-c234-d5e6f708192a
 		summarizeBy: none
@@ -39,3 +39,4 @@ table ChartAxisDate
 				    Source = #table(type table [Sort = Int64.Type, BridgeDate = date], List.Combine({DayLinks, MonthLinks}))
 				in
 				    Source
+

@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
   "name": "card_last_week",
   "position": {
-    "x": 721.3333333333333,
+    "x": 721.33333333333326,
     "y": 208,
     "z": 50,
     "height": 52,

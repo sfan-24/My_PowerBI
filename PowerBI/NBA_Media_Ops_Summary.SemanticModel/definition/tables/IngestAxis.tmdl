@@ -9,8 +9,8 @@ table IngestAxis
 		sortByColumn: Sort
 
 	column Sort
-		isHidden
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: c3e4f506-7182-4933-ac44-d5e6f708192a
 		summarizeBy: none
@@ -24,16 +24,16 @@ table IngestAxis
 		sortByColumn: GrainSort
 
 	column GrainSort
-		isHidden
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: e5061728-93a4-4b55-ce66-f708192a3b4c
 		summarizeBy: none
 		sourceColumn: GrainSort
 
 	column Anchor
-		isHidden
 		dataType: dateTime
+		isHidden
 		formatString: m/d/yyyy
 		lineageTag: f6172839-a4b5-4c66-df77-08192a3b4c5d
 		summarizeBy: none
@@ -76,3 +76,4 @@ table IngestAxis
 				    )
 				in
 				    Source
+
